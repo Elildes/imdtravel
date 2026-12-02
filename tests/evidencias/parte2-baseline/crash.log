@@ -1,0 +1,55 @@
+
+[1m== Cenário: crash[0m
+   falha no endpoint de BONUS, serviço fidelity: FAULT_BONUS_P=1 FAULT_BONUS_TTL_SEC=10
+   5 compras de IMD200 em 2026-12-05 para o usuário cen1796245953, uma a cada 1 s
+
+[1m== Preparando: recriando AirlinesHub, Exchange e Fidelity (falha ligada em fidelity)[0m
+   pronto: estoque reiniciado, falha ligada em fidelity, IMDTravel reiniciado
+
+[1m== Compras[0m
+   nº   t(s)   status duração   resultado
+   1    +0     500    2.246325s dependency-failure
+   2    +1     500    1.485577s dependency-failure
+   3    +2     500    0.767289s dependency-failure
+   4    +3     500    0.426594s dependency-failure
+   5    +4     500    0.760952s dependency-failure
+
+[1m== Balanço[0m
+   esperando o Fidelity voltar para contar os bônus...
+   compras respondidas com 201                  0 de 5
+   compras respondidas com 500                  5
+   assentos consumidos no AirlinesHub           5  (estoque 20 → 15)
+   vendas registradas no IMDTravel (/sales)     0
+   bônus creditados no Fidelity                 0
+
+   ⚠ 5 assento(s) vendido(s) pelo AirlinesHub sem venda registrada no IMDTravel
+   ⚠ 5 assento(s) vendido(s) sem bônus creditado
+
+[1m== Caminho da compra cen1796245953-1 pelos logs (X-Correlation-Id)[0m
+   21:13:44.206  imdtravel  requisicao.recebida  ms=0  /buyTicket
+   21:13:44.298  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   21:13:44.745  airlineshub  resposta.enviada  ms=475  /flight?flight=IMD200&day=2026-12-05  status=200
+   21:13:44.750  imdtravel  chamada.saida  ms=541.6  status=200
+   21:13:44.815  exchange  requisicao.recebida  /convert
+   21:13:45.417  exchange  resposta.enviada  ms=642  /convert  status=200
+   21:13:45.424  imdtravel  chamada.saida  ms=672.8  status=200
+   21:13:45.448  airlineshub  requisicao.recebida  /sell
+   21:13:46.310  airlineshub  resposta.enviada  ms=861  /sell  status=201
+   21:13:46.312  imdtravel  chamada.saida  ms=886.3  status=201
+   21:13:46.360  fidelity  requisicao.recebida  /bonus
+   21:13:46.416  fidelity  falha.disparada  tipo=crash
+   21:13:46.431  fidelity  falha.aplicada  ms=0  tipo=crash
+   21:13:46.542  fidelity  resposta.omitida  ms=189  /bonus  statusOmitido=200
+   21:13:46.564  imdtravel  chamada.falhou  ms=251.3
+   21:13:46.565  imdtravel  resposta.enviada  ms=2359.2  /buyTicket  status=500
+
+[1m== Eventos da falha em fidelity (todas as compras)[0m
+   21:13:46.416  cen1796245953-1  falha.disparada  fimJanela=21:13:56.412
+   21:13:46.431  cen1796245953-1  falha.aplicada  ms=0  disparou=true  fimJanela=21:13:56.412
+   21:13:46.542  cen1796245953-1  resposta.omitida  ms=189
+   21:13:46.542  cen1796245953-2  falha.aplicada  ms=0  disparou=false  fimJanela=21:13:56.412
+   21:13:46.548  cen1796245953-2  resposta.omitida  ms=7
+   21:13:46.774  -  falha.crash.inicio  fimJanela=21:13:56.412
+   21:13:56.738  -  falha.crash.fim  ms=10303
+
+   falha desligada: fidelity recriado com os valores padrão (e IMDTravel reiniciado)
