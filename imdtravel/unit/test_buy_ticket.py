@@ -356,3 +356,28 @@ def test_sell_que_nem_conectou_responde_504_sem_venda(client, deps_ok):
     r = client.post("/buyTicket", json=PEDIDO)
     assert r.status_code == 504
     assert client.get("/sales").get_json() == []
+
+
+def test_banco_ocupado_por_pouco_tempo_nao_perde_a_venda(client, deps_ok, app):
+    import os
+    import threading
+    caminho = os.path.join(app.extensions["store"].directory, "sales.db")
+    trava = sqlite3.connect(caminho, check_same_thread=False)
+    trava.execute("BEGIN IMMEDIATE")
+    threading.Timer(0.5, trava.rollback).start()
+    r = client.post("/buyTicket", json=PEDIDO)
+    trava.close()
+    assert r.status_code == 201
+    assert len(client.get("/sales").get_json()) == 1
+
+
+def test_cache_indisponivel_nao_derruba_a_compra(client, deps_ok, app, monkeypatch):
+    def banco_travado(*args, **kwargs):
+        raise sqlite3.OperationalError("database is locked")
+    store = app.extensions["store"]
+    original = store._conn
+    monkeypatch.setattr(store, "_conn", lambda timeout=2.0: (
+        banco_travado() if timeout < 1 else original(timeout)))
+    r = client.post("/buyTicket", json=PEDIDO)
+    assert r.status_code == 201
+    assert len(client.get("/sales").get_json()) == 1
