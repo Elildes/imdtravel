@@ -59,4 +59,5 @@ def buy_ticket_endpoint():
         current_app.extensions["store"],
         flight, day, user, g.cid,
     )
-    return jsonify(resultado), 201
+    status = 200 if resultado.get("outcome") == "unknown" else 201
+    return jsonify(resultado), status

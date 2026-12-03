@@ -6,6 +6,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 
 import requests
+from urllib3.exceptions import NewConnectionError
 
 from .circuit_breaker import CircuitBreaker, CircuitOpen
 from .config import Config
@@ -20,6 +21,9 @@ from .errors import (
     UpstreamTimeout,
 )
 from .logging_json import log_event
+
+# A conexão na rede do Compose é imediata; o resto do orçamento fica para a leitura.
+CONNECT_TIMEOUT_S = 0.2
 
 
 class Dependencies:
@@ -43,11 +47,12 @@ class Dependencies:
         if remaining_ms <= 0:
             raise UpstreamTimeout(service)
         budget_s = min(timeout_ms, remaining_ms) / 1000
+        connect_s = min(CONNECT_TIMEOUT_S, budget_s / 2)
         headers = {"X-Correlation-Id": cid}
         inicio = time.perf_counter()
         try:
             resp = requests.request(method, url, headers=headers,
-                                    timeout=(budget_s / 2, budget_s / 2), **kwargs)
+                                    timeout=(connect_s, budget_s - connect_s), **kwargs)
         except requests.Timeout as exc:
             log_event("chamada.falhou", cid=cid, ms=(time.perf_counter() - inicio) * 1000,
                       dependency=service, method=method, url=url, error=type(exc).__name__)
@@ -91,7 +96,8 @@ class Dependencies:
         return price
 
     @staticmethod
-    def _connection_was_refused(error: BaseException) -> bool:
+    def _request_never_sent(error: BaseException) -> bool:
+        """Conexão recusada ou nome que não resolve: o pedido nunca saiu daqui."""
         pending = deque([error])
         seen = set()
         while pending:
@@ -99,6 +105,8 @@ class Dependencies:
             if id(current) in seen:
                 continue
             seen.add(id(current))
+            if isinstance(current, NewConnectionError):
+                return True
             if isinstance(current, OSError) and current.errno == errno.ECONNREFUSED:
                 return True
             message = str(current).lower()
@@ -222,6 +230,8 @@ class Dependencies:
             raise
         except DependencyError as exc:
             breaker.failed()
+            if self._request_never_sent(exc):
+                raise DependencyUnavailable("airlineshub") from exc
             raise SaleOutcomeUnknown() from exc
         if resp.status_code == 409:
             breaker.succeeded()
@@ -253,7 +263,7 @@ class Dependencies:
             raise BonusDeliveryError(retryable=not exc.outcome_unknown) from exc
         except DependencyError as exc:
             breaker.failed()
-            retryable = self._connection_was_refused(exc)
+            retryable = self._request_never_sent(exc)
             raise BonusDeliveryError(retryable=retryable) from exc
         if resp.status_code not in (200, 201):
             breaker.failed()

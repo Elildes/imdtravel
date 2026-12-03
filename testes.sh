@@ -214,7 +214,7 @@ STATUS="$(compra c1 "$B" "$CID")"
 
 confere "status 201" "$STATUS" "201"
 confere_jq "resposta tem os 11 campos e indica compra normal" \
-    '[.transactionId,.flight,.day,.user,.valueUSD,.valueBRL,.rate,.rateAsOf,.bonus] | all(. != null)
+    '([.transactionId,.flight,.day,.user,.valueUSD,.valueBRL,.rate,.rateAsOf,.bonus] | all(. != null))
      and .degraded==false and .degradations==[]' "$TMP/c1.json"
 confere_jq "flight, day e user ecoam o pedido" \
     ".flight==\"$VOO\" and .day==\"$DIA\" and .user==\"$USUARIO\"" "$TMP/c1.json"

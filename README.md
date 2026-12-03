@@ -66,6 +66,7 @@ Uma resposta 201 sempre inclui `degraded` e `degradations`; para uma compra norm
 | `exchange-cache` | Usada taxa válida em cache, dentro de `EXCHANGE_CACHE_MAX_AGE_SEC`. |
 | `exchange-fallback` | Usada a taxa configurada em `EXCHANGE_FALLBACK_RATE`; `rateAsOf` é `null`. |
 | `bonus-pending` | Conexão recusada ou circuito aberto antes de o Fidelity receber o POST; outbox fará nova tentativa. |
+| `sale-outcome-unknown` | Resposta do `/sell` perdida: não dá para saber se a venda aconteceu. A resposta é 200, com `"outcome":"unknown"` e `transactionId` nulo, e nenhum bônus é enviado. |
 | `bonus-outcome-unknown` | O Fidelity pode ter recebido o POST, mas não houve confirmação; a outbox não repete para evitar crédito duplicado. |
 
 Erros de domínio preservados e adicionados:
@@ -77,12 +78,18 @@ Erros de domínio preservados e adicionados:
 | 409 | `sold-out` | AirlinesHub confirmou falta de assentos. |
 | 500 | `dependency-failure` | Falha de dependência sem fallback seguro. |
 | 502 | `invalid-exchange-rate` | Não há taxa válida de contingência. |
-| 503 | `dependency-unavailable` | Circuito aberto e sem dado de contingência. |
-| 503 | `sale-outcome-unknown` | Resposta do `/sell` perdida; corpo também informa `"outcome":"unknown"`. |
+| 503 | `dependency-unavailable` | Circuito aberto e sem dado de contingência, ou `/sell` que não chegou a sair (conexão recusada ou nome que não resolve): a venda certamente não aconteceu. |
 | 504 | `upstream-timeout` | Prazo excedido antes de uma operação irreversível ser enviada. |
 
-O IMDTravel nunca repete `/sell`. Se o AirlinesHub não confirmar a venda, não há resposta
-201 nem registro em `/sales`; um resultado ambíguo é informado como `sale-outcome-unknown`.
+O IMDTravel nunca repete `/sell`. Cada linha de `/sales` tem um `status`:
+
+- `confirmed`: o AirlinesHub confirmou a venda; a resposta foi 201.
+- `unknown`: o `/sell` ficou sem resposta (Omissão, tempo limite ou erro 5xx), e não dá para
+  saber se o assento foi consumido. A resposta foi 200 com a degradação
+  `sale-outcome-unknown`, como pede a P4. A linha fica com `transactionId` nulo, e nenhum
+  bônus é enviado.
+
+Esgotado (409) e circuito aberto antes do `/sell` não geram linha.
 Depois de uma venda confirmada, venda e bônus pendente são gravados atomicamente no SQLite.
 Falha do Fidelity não desfaz nem bloqueia a compra.
 
@@ -90,13 +97,13 @@ Falha do Fidelity não desfaz nem bloqueia a compra.
 
 | Propriedade | Estratégia e parâmetros | Código e evidência |
 |---|---|---|
-| **P1 — até 5000 ms** | Deadline monotônico de 5000 ms; limites das chamadas somam 3800 ms e deixam 1200 ms para processamento local. | `app/purchase.py`, `app/clients.py`; chamadas usam timeout de conexão/leitura. |
+| **P1 — até 5000 ms** | Deadline monotônico de 5000 ms; limites das chamadas somam 3800 ms e deixam 1200 ms para processamento local. | `app/purchase.py`, `app/clients.py`; cada chamada usa até 200 ms para conectar e o resto do seu limite para ler. `unit/test_prazo.py` usa um servidor HTTP real que trava: com `/flight` travado a compra sai 201 em ~1 s, e com as quatro dependências travadas sai em ~2,8 s. |
 | **P2 — sem valores inválidos** | Validar taxa finita dentro de `[5, 6]`; usar cache válido ou fallback `5.50`. | `app/clients.py`; testes para `NaN`, taxa inválida e resultado gravado. |
 | **P3 — no máximo um assento** | Uma única tentativa de `/sell`; sem retry. Resposta perdida resulta em estado desconhecido. | `app/clients.py`; teste de timeout verifica uma chamada e ausência de venda local. |
-| **P4 — resposta honesta** | Só retornar 201 após confirmação de `/sell`; marcar degradações ou informar resultado desconhecido. | `app/purchase.py`, `app/errors.py`; testes de resposta degradada e ambígua. |
+| **P4 — resposta honesta** | Só retornar 201 após confirmação de `/sell`; 200 com `sale-outcome-unknown` quando o resultado é desconhecido; marcar degradações. | `app/purchase.py`, `app/errors.py`; testes de resposta degradada e ambígua. |
 | **P5 — Fidelity não essencial** | Outbox persistente SQLite. Retentar apenas quando a conexão foi recusada antes do POST ou o circuito impediu a chamada. | `app/storage.py`, `app/bonus_worker.py`; teste de entrega após recuperação. |
 | **P6 — preço e câmbio sob falha** | Cache de preço por voo/dia (máximo 24 h); catálogo determinístico local no Compose evita cache frio. Taxa em cache por até 60 s; depois fallback configurado e validado. | `app/clients.py`; testes com timeout sem cache e com cache. |
-| **P7 — falha rápida e recuperação** | Circuit breaker independente por endpoint: abre após 3 falhas e permite nova sonda após 2000 ms. | `app/circuit_breaker.py`; teste verifica que chamadas repetidas são interrompidas. |
+| **P7 — falha rápida e recuperação** | Circuit breaker independente por endpoint: abre após 3 falhas e permite nova sonda após 2000 ms. | `app/circuit_breaker.py`; `test_circuito_aberto_interrompe_chamadas_repetidas` (deixa de chamar) e `test_disjuntor_volta_sozinho_quando_a_dependencia_se_recupera` (volta ao normal). |
 
 O catálogo (`CATALOG_*`) é passado igualmente ao AirlinesHub e ao IMDTravel, para que o
 fallback de preço reproduza a fórmula determinística do serviço. Valores do catálogo devem

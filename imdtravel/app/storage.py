@@ -25,15 +25,17 @@ class SalesStore:
                 """CREATE TABLE IF NOT EXISTS sales (
                        id             INTEGER PRIMARY KEY AUTOINCREMENT,
                        correlation_id TEXT NOT NULL,
-                       transaction_id TEXT NOT NULL,
+                       transaction_id TEXT,
                        flight         TEXT NOT NULL,
                        day            TEXT NOT NULL,
                        user           TEXT NOT NULL,
                        value_usd      REAL NOT NULL,
                        value_brl      REAL NOT NULL,
-                       ts             TEXT NOT NULL
+                       ts             TEXT NOT NULL,
+                       status         TEXT NOT NULL DEFAULT 'confirmed'
                    )"""
             )
+            self._migrate_sales_status(conn)
             conn.execute(
                 """CREATE TABLE IF NOT EXISTS dependency_cache (
                        cache_key  TEXT PRIMARY KEY,
@@ -52,6 +54,46 @@ class SalesStore:
                        next_attempt_at REAL NOT NULL,
                        last_error     TEXT
                    )"""
+            )
+
+    @staticmethod
+    def _migrate_sales_status(conn: sqlite3.Connection) -> None:
+        """Volume criado antes da coluna status: recria a tabela com transaction_id opcional."""
+        colunas = {row["name"] for row in conn.execute("PRAGMA table_info(sales)")}
+        if "status" in colunas:
+            return
+        conn.execute("ALTER TABLE sales RENAME TO sales_old")
+        conn.execute(
+            """CREATE TABLE sales (
+                   id             INTEGER PRIMARY KEY AUTOINCREMENT,
+                   correlation_id TEXT NOT NULL,
+                   transaction_id TEXT,
+                   flight         TEXT NOT NULL,
+                   day            TEXT NOT NULL,
+                   user           TEXT NOT NULL,
+                   value_usd      REAL NOT NULL,
+                   value_brl      REAL NOT NULL,
+                   ts             TEXT NOT NULL,
+                   status         TEXT NOT NULL DEFAULT 'confirmed'
+               )"""
+        )
+        conn.execute(
+            """INSERT INTO sales (id, correlation_id, transaction_id, flight, day, user,
+                                  value_usd, value_brl, ts)
+               SELECT id, correlation_id, transaction_id, flight, day, user,
+                      value_usd, value_brl, ts FROM sales_old"""
+        )
+        conn.execute("DROP TABLE sales_old")
+
+    def record_unknown_sale(self, correlation_id, flight, day, user,
+                            value_usd, value_brl, ts) -> None:
+        """Compra cujo /sell ficou sem resposta: pode ou não ter consumido assento."""
+        with closing(self._conn()) as conn, conn:
+            conn.execute(
+                """INSERT INTO sales (correlation_id, transaction_id, flight, day, user,
+                                      value_usd, value_brl, ts, status)
+                   VALUES (?, NULL, ?, ?, ?, ?, ?, ?, 'unknown')""",
+                (correlation_id, flight, day, user, value_usd, value_brl, ts),
             )
 
     def insert_sale(self, correlation_id, transaction_id, flight, day, user,
@@ -159,6 +201,7 @@ class SalesStore:
                 "valueUSD": r["value_usd"],
                 "valueBRL": r["value_brl"],
                 "ts": r["ts"],
+                "status": r["status"],
             }
             for r in rows
         ]
