@@ -3,7 +3,7 @@ import time
 from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from .errors import BonusDeliveryError
+from .errors import BonusDeliveryError, SaleOutcomeUnknown
 
 
 def buy_ticket(deps, store, flight: str, day: str, user: str, cid: str) -> dict:
@@ -22,7 +22,33 @@ def buy_ticket(deps, store, flight: str, day: str, user: str, cid: str) -> dict:
     rate = Decimal(str(cambio["rate"]))
     value_brl = (price_usd * rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
-    venda = deps.sell(flight, day, cid, deadline)
+    try:
+        venda = deps.sell(flight, day, cid, deadline)
+    except SaleOutcomeUnknown:
+        degradations.append("sale-outcome-unknown")
+        store.record_unknown_sale(
+            correlation_id=cid,
+            flight=flight,
+            day=day,
+            user=user,
+            value_usd=float(price_usd),
+            value_brl=float(value_brl),
+            ts=datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+        )
+        return {
+            "outcome": "unknown",
+            "transactionId": None,
+            "flight": flight,
+            "day": day,
+            "user": user,
+            "valueUSD": price_usd,
+            "valueBRL": value_brl,
+            "rate": rate,
+            "rateAsOf": cambio["asOf"],
+            "bonus": 0,
+            "degraded": True,
+            "degradations": degradations,
+        }
     bonus = int(price_usd)
     ts = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
     store.record_sale_with_bonus(
