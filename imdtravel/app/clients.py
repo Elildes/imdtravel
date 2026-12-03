@@ -22,9 +22,6 @@ from .errors import (
 )
 from .logging_json import log_event
 
-# A conexão na rede do Compose é imediata; o resto do orçamento fica para a leitura.
-CONNECT_TIMEOUT_S = 0.2
-
 
 class Dependencies:
     def __init__(self, config: Config, store):
@@ -47,7 +44,7 @@ class Dependencies:
         if remaining_ms <= 0:
             raise UpstreamTimeout(service)
         budget_s = min(timeout_ms, remaining_ms) / 1000
-        connect_s = min(CONNECT_TIMEOUT_S, budget_s / 2)
+        connect_s = min(self.config.connect_timeout_ms / 1000, budget_s / 2)
         headers = {"X-Correlation-Id": cid}
         inicio = time.perf_counter()
         try:
@@ -56,7 +53,8 @@ class Dependencies:
         except requests.Timeout as exc:
             log_event("chamada.falhou", cid=cid, ms=(time.perf_counter() - inicio) * 1000,
                       dependency=service, method=method, url=url, error=type(exc).__name__)
-            raise UpstreamTimeout(service, outcome_unknown=True) from exc
+            sent = not isinstance(exc, requests.ConnectTimeout)
+            raise UpstreamTimeout(service, outcome_unknown=sent) from exc
         except requests.RequestException as exc:
             log_event("chamada.falhou", cid=cid, ms=(time.perf_counter() - inicio) * 1000,
                       dependency=service, method=method, url=url, error=type(exc).__name__)
@@ -262,9 +260,10 @@ class Dependencies:
             breaker.failed()
             raise BonusDeliveryError(retryable=not exc.outcome_unknown) from exc
         except DependencyError as exc:
+            # Conexão recusada ou cortada: no Crash do Fidelity o bônus nunca é aplicado
+            # (FALHAS.md do professor), então reenviar não credita duas vezes.
             breaker.failed()
-            retryable = self._request_never_sent(exc)
-            raise BonusDeliveryError(retryable=retryable) from exc
+            raise BonusDeliveryError(retryable=True) from exc
         if resp.status_code not in (200, 201):
             breaker.failed()
             raise BonusDeliveryError(retryable=False)

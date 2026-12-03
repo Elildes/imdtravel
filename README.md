@@ -14,11 +14,9 @@ docker compose ps
 curl http://localhost:8080/health
 ```
 
-O Compose local constrói o IMDTravel deste repositório. Para executar as imagens publicadas:
-
-```bash
-docker compose -f docker-compose.hub.yml up -d --wait
-```
+O `docker-compose.yml` constrói o IMDTravel deste repositório; é ele que vale para a entrega.
+O `docker-compose.hub.yml` usa a imagem publicada do IMDTravel **de referência do professor**
+(`gibeonufrn/imdtravel-imdtravel`), e não o nosso; serve só para comparar.
 
 As dependências usam `${IMAGE_TAG:-parte2}` nos dois arquivos. `IMDTRAVEL_HOST_PORT` altera
 a única porta exposta ao host (padrão `8080`). O volume `sales-data` mantém vendas, cache e
@@ -38,6 +36,13 @@ docker compose -f docker-compose.hub.yml config -q
 Com o sistema no ar, `./testes.sh` executa os testes funcionais e
 `./testes.sh --com-falhas` inclui a indisponibilidade temporária do Fidelity e a entrega
 posterior do bônus.
+
+Testes com as falhas do professor (um de cada vez, porque recriam os containers):
+
+```bash
+bash cenario.sh normal      # e tempo | omissao | resposta | crash
+bash tests/p1_pausa.sh      # P1 com cada dependência pausada (docker compose pause)
+```
 
 ## Contrato de compra
 
@@ -95,50 +100,85 @@ Falha do Fidelity não desfaz nem bloqueia a compra.
 
 ## Estratégias e rastreabilidade
 
-| Propriedade | Estratégia e parâmetros | Código e evidência |
-|---|---|---|
-| **P1 — até 5000 ms** | Deadline monotônico de 5000 ms; limites das chamadas somam 3800 ms e deixam 1200 ms para processamento local. | `app/purchase.py`, `app/clients.py`; cada chamada usa até 200 ms para conectar e o resto do seu limite para ler. `unit/test_prazo.py` usa um servidor HTTP real que trava: com `/flight` travado a compra sai 201 em ~1 s, e com as quatro dependências travadas sai em ~2,8 s. |
-| **P2 — sem valores inválidos** | Validar taxa finita dentro de `[5, 6]`; usar cache válido ou fallback `5.50`. | `app/clients.py`; testes para `NaN`, taxa inválida e resultado gravado. |
-| **P3 — no máximo um assento** | Uma única tentativa de `/sell`; sem retry. Resposta perdida resulta em estado desconhecido. | `app/clients.py`; teste de timeout verifica uma chamada e ausência de venda local. |
-| **P4 — resposta honesta** | Só retornar 201 após confirmação de `/sell`; 200 com `sale-outcome-unknown` quando o resultado é desconhecido; marcar degradações. | `app/purchase.py`, `app/errors.py`; testes de resposta degradada e ambígua. |
-| **P5 — Fidelity não essencial** | Outbox persistente SQLite. Retentar apenas quando a conexão foi recusada antes do POST ou o circuito impediu a chamada. | `app/storage.py`, `app/bonus_worker.py`; teste de entrega após recuperação. |
-| **P6 — preço e câmbio sob falha** | Cache de preço por voo/dia (máximo 24 h); catálogo determinístico local no Compose evita cache frio. Taxa em cache por até 60 s; depois fallback configurado e validado. | `app/clients.py`; testes com timeout sem cache e com cache. |
-| **P7 — falha rápida e recuperação** | Circuit breaker independente por endpoint: abre após 3 falhas e permite nova sonda após 2000 ms. | `app/circuit_breaker.py`; `test_circuito_aberto_interrompe_chamadas_repetidas` (deixa de chamar) e `test_disjuntor_volta_sozinho_quando_a_dependencia_se_recupera` (volta ao normal). |
+Padrões do catálogo de HANMER, *Patterns for Fault Tolerant Software* (caps. 5, 6 e 7).
+Os testes unitários ficam em `imdtravel/unit/` (`test_buy_ticket.py` e `test_prazo.py`); as
+evidências com as falhas reais, em `tests/evidencias/parte2-fault-tolerant/`.
+
+| Falha tolerada | Estratégia adotada (padrão do catálogo) | Onde está no código | Teste que demonstra |
+|---|---|---|---|
+| **P1** — prazo de 5000 ms | **Realistic Threshold**: tempo limite em cada chamada (1200 / 400 / 1800 / 400 ms) dentro de um prazo global de 5000 ms, contado desde a chegada da compra. | `app/purchase.py` (`deadline`), `app/clients.py` (`_request`) | `test_p1_flight_travado_compra_responde_no_prazo`, `test_p1_todas_as_dependencias_travadas_compra_responde_no_prazo`, `test_todas_as_chamadas_tem_timeout_limitado`; `cenario.sh tempo`; `tests/p1_pausa.sh` |
+| **P2** — nenhum valor inválido | **Complete Parameter Checking**: a taxa só é aceita se for número finito em [5, 6]. Taxa ruim é trocada pela última válida (até 60 s) ou pela de contingência 5,50, antes de qualquer venda. | `app/clients.py` (`_valid_rate`, `get_rate`) | `test_taxa_invalida_nao_chega_a_venda`, `test_resposta_que_nao_e_json_usa_fallback_valido`, `test_exchange_fora_do_ar_usa_fallback_valido`; `cenario.sh resposta` |
+| **P3** — no máximo um assento | **Limit Retries** com limite zero: o `/sell` não é idempotente, então nunca é repetido, nem pela compra nem por outra camada. | `app/clients.py` (`sell`) | `test_sell_sem_resposta_nao_e_repetido_e_nao_confirma_venda`, `test_nenhuma_retentativa`; `cenario.sh omissao` |
+| **P4** — resposta honesta | **Marked Data**: 201 só com o `/sell` confirmado; 200 com `outcome: unknown` quando não dá para saber; toda compra degradada leva `degraded` e `degradations`. Compra incerta fica em `/sales` com `status: unknown`. | `app/purchase.py`, `app/routes.py`, `app/storage.py` | `test_sell_sem_resposta_nao_e_repetido_e_nao_confirma_venda`, `test_sell_com_erro_do_hub_tambem_e_incerto`, `test_sell_que_nao_saiu_daqui_nao_e_incerto`, `test_cache_de_voo_e_usado_depois_de_timeout`; `cenario.sh omissao` |
+| **P5** — Fidelity não essencial | **Defer Work**: venda e bônus pendente gravados juntos no SQLite (outbox); um worker reenvia com espera crescente (**Riding Over Transients**) até o Fidelity voltar. | `app/storage.py` (`bonus_outbox`), `app/bonus_worker.py`, `app/clients.py` (`add_bonus`) | `test_bonus_pendente_e_entregue_depois_da_recuperacao`, `test_crash_do_fidelity_deixa_o_bonus_pendente`, `test_fidelity_com_erro_nao_derruba_a_compra`; `cenario.sh crash` e `crash-entrega-posterior.txt`; `testes.sh --com-falhas` |
+| **P6** — compra possível sob Tempo e Resposta | **Checkpoint** do último dado bom: preço por voo/dia (até 24 h) e taxa (até 60 s) guardados no SQLite. Sem preço guardado, o preço vem da fórmula do catálogo, que é determinística. | `app/clients.py` (`get_flight`, `get_rate`, `_configured_flight`), `app/storage.py` (`dependency_cache`) | `test_cache_de_voo_e_usado_depois_de_timeout`, `test_catalogo_permite_compra_de_voo_lento_sem_cache_previo`, `test_exchange_fora_do_ar_usa_fallback_valido`; `cenario.sh tempo` e `resposta` |
+| **P7** — falha rápida e volta sozinha | **Circuit Breaker** (**Quarantine** da dependência que falha): um disjuntor por chamada abre com 3 falhas seguidas, falha na hora por 2000 ms e então deixa passar uma sonda; se ela der certo, fecha. | `app/circuit_breaker.py`, `app/clients.py` (`breakers`) | `test_circuito_aberto_interrompe_chamadas_repetidas`, `test_disjuntor_volta_sozinho_quando_a_dependencia_se_recupera`; `cenario.sh tempo` e `omissao` (compras 4 e 5) |
+
+## BASELINE × FAULT-TOLERANT
+
+Os mesmos cenários do `cenario.sh` do professor, com os padrões dele (5 compras de IMD200 em
+2026-12-05, uma por segundo), rodados nas duas versões. As saídas completas estão em
+`tests/evidencias/parte2-baseline/` (a BASELINE sob falha, ponto de partida) e
+`tests/evidencias/parte2-fault-tolerant/` (esta versão).
+
+| Cenário | Versão | Status | Tempo das compras | Assentos / vendas / bônus | O que mudou |
+|---|---|---|---|---|---|
+| `normal` | BASELINE | 5 × 201 | 6,8 a 10,4 s | 5 / 5 / 5 | — |
+| | FAULT-TOLERANT | 5 × 201 | 0,46 a 0,98 s | 5 / 5 / 5 | Tudo bate. |
+| `tempo` (1, 3) | BASELINE | 5 × 201 | 3,6 a 7,3 s | 5 / 5 / 5 | Compras passam de 5 s (quebra a P1). |
+| | FAULT-TOLERANT | 5 × 201 | 0,36 a 1,83 s | 5 / 5 / 5 | Preço guardado depois de 1,2 s; o disjuntor abre e as compras 4 e 5 nem esperam (P1, P6, P7). |
+| `omissao` (1, 5) | BASELINE | 5 × 500 | 3,7 a 7,3 s | **5 / 0 / 0** | Assentos vendidos sem registro e respondidos como erro. |
+| | FAULT-TOLERANT | 4 × 200 + 1 × 503 | 0,02 a 1,67 s | 4 / 4 / 0 | As incertas saem 200 `unknown` e ficam em `/sales`; o disjuntor abre e a 5ª nem tenta vender (P3, P4, P7). Sem bônus, porque a venda não foi confirmada. |
+| `resposta` (1, 0) | BASELINE | 4 × 201 + 1 × 500 | 2,0 a 6,7 s | 4 / 4 / 4 | **Vendas com taxa 0; 5.477,7; 54.777 e 5,4 milhões** aceitas. |
+| | FAULT-TOLERANT | 5 × 201 | 0,41 a 0,89 s | 5 / 5 / 5 | Taxa errada descartada; todas com taxa 5,5009, válida (P2, P6). |
+| `crash` (1, 10) | BASELINE | 5 × 500 | 0,4 a 2,2 s | **5 / 0 / 0** | Assentos vendidos sem registro e sem bônus. |
+| | FAULT-TOLERANT | 5 × 201 | 0,39 a 1,04 s | 5 / 5 / 0 → 5 | A compra não falha. O script conta os bônus assim que o Fidelity volta, antes do reenvio; a conferência logo depois mostra os 5 creditados uma vez cada (`crash-entrega-posterior.txt`) (P5). |
+
+Também em `parte2-fault-tolerant/`:
+
+- `p1-pausa.log`: P1 com cada dependência pausada (`tests/p1_pausa.sh`); a compra mais lenta levou 2,6 s.
+- `pytest.log`, `testes-sh.log`, `testes-sh-com-falhas.log`: os testes unitários e funcionais.
+- `containers.txt` e `docker.log`: os containers e os logs dos quatro serviços.
 
 O catálogo (`CATALOG_*`) é passado igualmente ao AirlinesHub e ao IMDTravel, para que o
 fallback de preço reproduza a fórmula determinística do serviço. Valores do catálogo devem
 ser alterados para os dois simultaneamente.
 
-**Limite de “exatamente uma vez”:** o Fidelity não oferece chave de idempotência. No Crash
-especificado, conexão recusada significa que o POST não chegou e a outbox pode retentar. Se
-uma resposta se perder depois de o Fidelity aplicar o bônus, não existe forma de provar o
-resultado ou garantir exactly-once sem suporte do Fidelity; nesse caso o item fica
-`uncertain` e não é repetido.
+**Quando o bônus é reenviado:** pelo modelo de falhas do professor (`FALHAS.md`), no Crash
+o Fidelity recusa ou corta a conexão e o bônus **não** é creditado, nem o do pedido que
+derrubou o serviço. Por isso conexão recusada ou cortada deixa o bônus `pending`, e a outbox
+reenvia. Já uma resposta que não chega no tempo limite (Fidelity lento ou pausado) pode ter
+sido aplicada; como o Fidelity não tem chave de idempotência, reenviar arriscaria creditar
+duas vezes. Nesse caso o bônus fica `uncertain`, não é repetido, e aparece no `/status`.
+
+**Compra incerta e bônus:** quando o resultado do `/sell` é desconhecido, o bônus não é
+enviado, porque não se sabe se a venda existe.
 
 ## Configuração do IMDTravel
 
 Todos os valores abaixo são definidos no Compose e podem ser sobrescritos por ambiente:
 
-| Variável | Padrão | Uso |
-|---|---:|---|
-| `PURCHASE_DEADLINE_MS` | `5000` | Prazo total da compra. |
-| `FLIGHT_TIMEOUT_MS` | `1200` | Teto da consulta de voo. |
-| `CONVERT_TIMEOUT_MS` | `400` | Teto da consulta de câmbio. |
-| `SELL_TIMEOUT_MS` | `1800` | Teto da venda irreversível. |
-| `BONUS_TIMEOUT_MS` | `400` | Teto da tentativa imediata de bônus. |
-| `FLIGHT_CACHE_MAX_AGE_SEC` | `86400` | Idade máxima do preço em cache. |
-| `EXCHANGE_CACHE_MAX_AGE_SEC` | `60` | Idade máxima da taxa em cache. |
-| `EXCHANGE_FALLBACK_RATE` | `5.50` | Taxa de contingência; configuração fora de `[5, 6]` impede inicialização. |
-| `CB_FAILURE_THRESHOLD` | `3` | Falhas para abrir cada circuito. |
-| `CB_OPEN_MS` | `2000` | Tempo até nova sonda do circuito. |
-| `BONUS_RETRY_INITIAL_MS` | `1000` | Espera antes da primeira tentativa da outbox. |
-| `BONUS_RETRY_MAX_MS` | `30000` | Limite do backoff exponencial da outbox. |
-| `BONUS_WORKER_ENABLED` | `true` | Habilita o worker persistente de bônus. |
-| `CATALOG_FLIGHTS` | `IMD100,IMD200,IMD300` | Voos do AirlinesHub e do fallback local. |
-| `CATALOG_BASE_PRICES` | `350.50,420.50,510.50` | Preços-base alinhados aos voos. |
-| `CATALOG_PRICE_STEP_PER_DAY` | `12.25` | Variação diária do preço. |
-| `CATALOG_START_DATE` | `2026-12-01` | Primeiro dia do catálogo. |
-| `CATALOG_DAYS` | `7` | Dias disponíveis no catálogo. |
+| Variável | Padrão | Uso | Por que esse valor |
+|---|---:|---|---|
+| `PURCHASE_DEADLINE_MS` | `5000` | Prazo total da compra. | É o limite da P1. |
+| `FLIGHT_TIMEOUT_MS` | `1200` | Limite do `GET /flight`. | Sem falha ele responde em ~40 ms. Sob Tempo, a resposta só vem no fim da janela, então esperar não adianta: depois de 1,2 s a compra segue com o preço guardado. |
+| `CONVERT_TIMEOUT_MS` | `400` | Limite do `GET /convert`. | Sem falha ele responde em ~25 ms, e a falha do Exchange é de Resposta, não de tempo. 400 ms cobre picos sem gastar o prazo. |
+| `SELL_TIMEOUT_MS` | `1800` | Limite do `POST /sell`. | O `/sell` leva de 300 a 900 ms (`SELL_MAX_MS`). É o maior limite, 2 × o máximo, porque é a única chamada irreversível: desistir cedo transforma uma venda lenta em compra incerta. |
+| `BONUS_TIMEOUT_MS` | `400` | Limite da tentativa imediata do `POST /bonus`. | O Fidelity responde em ~50 ms, e o Crash é recusa imediata. O bônus não é essencial: o que não sair agora a outbox entrega depois. |
+| `CONNECT_TIMEOUT_MS` | `200` | Parte de cada limite usada para abrir a conexão; o resto é para a leitura. | Na rede do Compose a conexão é imediata. Dividir o limite ao meio fazia o `/sell` desistir em 900 ms. |
+| `FLIGHT_CACHE_MAX_AGE_SEC` | `86400` | Idade máxima do preço guardado (P6). | O preço de um par voo/dia é determinístico (especificação, 3.1): o preço guardado é sempre o certo. 24 h só evita guardar para sempre. |
+| `EXCHANGE_CACHE_MAX_AGE_SEC` | `60` | Idade máxima da taxa guardada (P6). | A taxa muda a cada 10 s, no máximo 0,3% (`EXCHANGE_TICK_S`, `EXCHANGE_MAX_STEP_PCT`). Em 60 s ela se move no máximo ~1,8%, e continua em [5, 6]. |
+| `EXCHANGE_FALLBACK_RATE` | `5.50` | Taxa de contingência quando não há taxa boa guardada. | É a taxa inicial do Exchange (`EXCHANGE_INITIAL_RATE`) e o meio da faixa [5, 6]: o erro máximo é 0,50. Fora de [5, 6] o IMDTravel não sobe (P2). |
+| `CB_FAILURE_THRESHOLD` | `3` | Falhas seguidas para abrir o disjuntor (P7). | Uma ou duas falhas podem ser passageiras. Três seguidas indicam falha persistente, e no pior caso custam 3 × 1,2 s no `/flight` antes de a compra passar a falhar rápido. |
+| `CB_OPEN_MS` | `2000` | Tempo aberto antes de deixar passar uma sonda (P7). | As janelas de falha padrão do professor duram de 3 a 10 s. Uma sonda a cada 2 s custa uma chamada só e faz o sistema voltar poucos segundos depois da dependência. |
+| `BONUS_RETRY_INITIAL_MS` | `1000` | Espera antes do primeiro reenvio do bônus (P5). | Tem de ser maior que o `BONUS_TIMEOUT_MS`, para um reenvio não cruzar com a tentativa anterior. |
+| `BONUS_RETRY_MAX_MS` | `30000` | Espera máxima entre reenvios (dobra a cada tentativa). | O Crash padrão dura 10 s. Com espera de até 30 s, o bônus sai menos de 1 min depois da volta do Fidelity, sem martelar o serviço enquanto ele está fora. |
+| `BONUS_WORKER_ENABLED` | `true` | Liga o worker da outbox. | Sem ele a P5 não vale; `false` só nos testes unitários. |
+| `CATALOG_FLIGHTS` | `IMD100,IMD200,IMD300` | Voos do catálogo. | Iguais aos do AirlinesHub, para a fórmula local dar o mesmo preço. |
+| `CATALOG_BASE_PRICES` | `350.50,420.50,510.50` | Preço-base de cada voo. | Idem. |
+| `CATALOG_PRICE_STEP_PER_DAY` | `12.25` | Aumento do preço por dia. | Idem. |
+| `CATALOG_START_DATE` | `2026-12-01` | Primeiro dia do catálogo. | Idem. |
+| `CATALOG_DAYS` | `7` | Dias do catálogo. | Idem. |
 
 As falhas de dependência são configuradas nos containers das dependências, com padrão
 desligado (`p=0`): `FAULT_FLIGHT_P` / `FAULT_FLIGHT_TTL_SEC`,
@@ -153,7 +193,7 @@ local, sem depender da saúde dos serviços externos.
 
 ```text
 docker-compose.yml             # dependências parte2 e build local
-docker-compose.hub.yml         # imagens publicadas
+docker-compose.hub.yml         # com o IMDTravel de referência do professor
 imdtravel/app/config.py        # parâmetros e validação
 imdtravel/app/clients.py       # chamadas, validação, cache e circuit breakers
 imdtravel/app/circuit_breaker.py
@@ -163,4 +203,7 @@ imdtravel/app/bonus_worker.py  # entrega eventual do bônus
 imdtravel/app/errors.py        # tradução de erros para HTTP
 imdtravel/unit/                # testes unitários
 testes.sh                      # testes funcionais de sistema
+cenario.sh                     # do professor: liga uma falha e mede o estrago
+tests/p1_pausa.sh              # P1 com dependência pausada
+tests/evidencias/              # evidências da Parte 1 e da Parte 2 (BASELINE e FAULT-TOLERANT)
 ```

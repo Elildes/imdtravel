@@ -6,14 +6,21 @@ from contextlib import closing
 
 import simplejson
 
+from .logging_json import log_event
+
+# Espera pelo lock do SQLite. Venda e outbox não podem se perder: esperam até 2 s.
+# O cache é só um atalho: espera pouco e, se o banco estiver ocupado, a compra segue sem ele.
+LOCK_TIMEOUT_S = 2.0
+CACHE_LOCK_TIMEOUT_S = 0.2
+
 
 class SalesStore:
     def __init__(self, directory: str):
         self.directory = directory
         self.path = os.path.join(directory, "sales.db")
 
-    def _conn(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.path, timeout=0.2)
+    def _conn(self, timeout: float = LOCK_TIMEOUT_S) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.path, timeout=timeout)
         conn.row_factory = sqlite3.Row
         return conn
 
@@ -168,21 +175,28 @@ class SalesStore:
 
     def cache_put(self, key: str, value: dict) -> None:
         payload = simplejson.dumps(value, use_decimal=True)
-        with closing(self._conn()) as conn, conn:
-            conn.execute(
-                """INSERT INTO dependency_cache (cache_key, payload, updated_at)
-                   VALUES (?, ?, ?)
-                   ON CONFLICT(cache_key) DO UPDATE SET
-                       payload = excluded.payload, updated_at = excluded.updated_at""",
-                (key, payload, time.time()),
-            )
+        try:
+            with closing(self._conn(CACHE_LOCK_TIMEOUT_S)) as conn, conn:
+                conn.execute(
+                    """INSERT INTO dependency_cache (cache_key, payload, updated_at)
+                       VALUES (?, ?, ?)
+                       ON CONFLICT(cache_key) DO UPDATE SET
+                           payload = excluded.payload, updated_at = excluded.updated_at""",
+                    (key, payload, time.time()),
+                )
+        except sqlite3.Error as exc:
+            log_event("cache.ignorado", key=key, operation="put", error=str(exc))
 
     def cache_get(self, key: str, max_age_sec: int) -> dict | None:
-        with closing(self._conn()) as conn:
-            row = conn.execute(
-                "SELECT payload, updated_at FROM dependency_cache WHERE cache_key = ?",
-                (key,),
-            ).fetchone()
+        try:
+            with closing(self._conn(CACHE_LOCK_TIMEOUT_S)) as conn:
+                row = conn.execute(
+                    "SELECT payload, updated_at FROM dependency_cache WHERE cache_key = ?",
+                    (key,),
+                ).fetchone()
+        except sqlite3.Error as exc:
+            log_event("cache.ignorado", key=key, operation="get", error=str(exc))
+            return None
         if row is None or time.time() - row["updated_at"] > max_age_sec:
             return None
         value = simplejson.loads(row["payload"], use_decimal=True)
