@@ -1,0 +1,17 @@
+== airlineshub pausado
+   1  HTTP 200     2.638s  ok             ["flight-catalog","sale-outcome-unknown"]
+   2  HTTP 200     2.649s  ok             ["flight-catalog","sale-outcome-unknown"]
+   3  HTTP 200     2.643s  ok             ["flight-catalog","sale-outcome-unknown"]
+   4  HTTP 503     0.017s  ok             "dependency-unavailable"
+== exchange pausado
+   1  HTTP 201     0.660s  ok             ["exchange-cache"]
+   2  HTTP 201     0.842s  ok             ["exchange-cache"]
+   3  HTTP 201     1.002s  ok             ["exchange-cache"]
+   4  HTTP 201     0.809s  ok             ["exchange-cache"]
+== fidelity pausado
+   1  HTTP 201     0.604s  ok             ["bonus-outcome-unknown"]
+   2  HTTP 201     0.609s  ok             ["bonus-outcome-unknown"]
+   3  HTTP 201     0.947s  ok             ["bonus-outcome-unknown"]
+   4  HTTP 201     0.451s  ok             ["bonus-pending"]
+
+P1 ok: nenhuma compra passou de 5.0s

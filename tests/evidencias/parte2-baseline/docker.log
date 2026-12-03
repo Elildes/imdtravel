@@ -1,0 +1,286 @@
+{"ts":"2026-12-02T21:13:06.163Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.airlineshub.AirlinesHubApplication","msg":"Starting AirlinesHubApplication v1.0.0 using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)"}
+{"ts":"2026-12-02T21:13:06.603Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.airlineshub.AirlinesHubApplication","msg":"No active profile set, falling back to 1 default profile: \"default\""}
+{"ts":"2026-12-02T21:13:19.005Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.boot.web.embedded.tomcat.TomcatWebServer","msg":"Tomcat initialized with port 8080 (http)"}
+{"ts":"2026-12-02T21:13:19.049Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.StandardService","msg":"Starting service [Tomcat]"}
+{"ts":"2026-12-02T21:13:19.050Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.StandardEngine","msg":"Starting Servlet engine: [Apache Tomcat/10.1.40]"}
+{"ts":"2026-12-02T21:13:19.266Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/]","msg":"Initializing Spring embedded WebApplicationContext"}
+{"ts":"2026-12-02T21:13:19.285Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext","msg":"Root WebApplicationContext: initialization completed in 10625 ms"}
+{"ts":"2026-12-02T21:13:23.174Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.boot.web.embedded.tomcat.TomcatWebServer","msg":"Tomcat started on port 8080 (http) with context path '/'"}
+{"ts":"2026-12-02T21:13:23.469Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.airlineshub.AirlinesHubApplication","msg":"Started AirlinesHubApplication in 27.085 seconds (process running for 34.461)"}
+{"ts":"2026-12-02T21:13:26.245Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/]","msg":"Initializing Spring DispatcherServlet 'dispatcherServlet'"}
+{"ts":"2026-12-02T21:13:26.246Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.web.servlet.DispatcherServlet","msg":"Initializing Servlet 'dispatcherServlet'"}
+{"ts":"2026-12-02T21:13:26.252Z","svc":"airlineshub","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.web.servlet.DispatcherServlet","msg":"Completed initialization in 2 ms"}
+{"ts":"2026-12-02T21:13:44.298Z","svc":"airlineshub","cid":"cen1796245953-1","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","cidGerado":false}
+{"ts":"2026-12-02T21:13:44.745Z","svc":"airlineshub","cid":"cen1796245953-1","event":"resposta.enviada","ms":475,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 respondida com 200 em 475 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","status":200}
+{"ts":"2026-12-02T21:13:45.013Z","svc":"airlineshub","cid":"cen1796245953-2","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","cidGerado":false}
+{"ts":"2026-12-02T21:13:45.027Z","svc":"airlineshub","cid":"cen1796245953-2","event":"resposta.enviada","ms":14,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 respondida com 200 em 14 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","status":200}
+{"ts":"2026-12-02T21:13:45.448Z","svc":"airlineshub","cid":"cen1796245953-1","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-02T21:13:45.461Z","svc":"airlineshub","cid":"cen1796245953-2","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-02T21:13:46.002Z","svc":"airlineshub","cid":"cen1796245953-3","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","cidGerado":false}
+{"ts":"2026-12-02T21:13:46.008Z","svc":"airlineshub","cid":"cen1796245953-3","event":"resposta.enviada","ms":5,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 respondida com 200 em 5 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","status":200}
+{"ts":"2026-12-02T21:13:46.037Z","svc":"airlineshub","cid":"cen1796245953-3","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-02T21:13:46.310Z","svc":"airlineshub","cid":"cen1796245953-1","event":"resposta.enviada","ms":861,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell respondida com 201 em 861 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-02T21:13:46.464Z","svc":"airlineshub","cid":"cen1796245953-2","event":"resposta.enviada","ms":1003,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell respondida com 201 em 1003 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-02T21:13:46.786Z","svc":"airlineshub","cid":"cen1796245953-3","event":"resposta.enviada","ms":748,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell respondida com 201 em 748 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-02T21:13:47.008Z","svc":"airlineshub","cid":"cen1796245953-4","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","cidGerado":false}
+{"ts":"2026-12-02T21:13:47.015Z","svc":"airlineshub","cid":"cen1796245953-4","event":"resposta.enviada","ms":6,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 respondida com 200 em 6 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","status":200}
+{"ts":"2026-12-02T21:13:47.046Z","svc":"airlineshub","cid":"cen1796245953-4","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-02T21:13:47.438Z","svc":"airlineshub","cid":"cen1796245953-4","event":"resposta.enviada","ms":391,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell respondida com 201 em 391 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-02T21:13:48.043Z","svc":"airlineshub","cid":"cen1796245953-5","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","cidGerado":false}
+{"ts":"2026-12-02T21:13:48.050Z","svc":"airlineshub","cid":"cen1796245953-5","event":"resposta.enviada","ms":7,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 respondida com 200 em 7 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","status":200}
+{"ts":"2026-12-02T21:13:48.079Z","svc":"airlineshub","cid":"cen1796245953-5","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-02T21:13:48.823Z","svc":"airlineshub","cid":"cen1796245953-5","event":"resposta.enviada","ms":743,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"POST /sell respondida com 201 em 743 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-02T21:13:58.357Z","svc":"airlineshub","cid":"cen1796245953-leitura","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","cidGerado":false}
+{"ts":"2026-12-02T21:13:58.365Z","svc":"airlineshub","cid":"cen1796245953-leitura","event":"resposta.enviada","ms":8,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /flight?flight=IMD200&day=2026-12-05 respondida com 200 em 8 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","status":200}
+[2026-12-02 20:43:06 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 20:43:06 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 20:43:06 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 20:43:06 +0000] [13] [INFO] Booting worker with pid: 13
+[2026-12-02 20:46:36 +0000] [1] [INFO] Handling signal: term
+[2026-12-02 20:46:36 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2026-12-02 20:46:38 +0000] [1] [INFO] Shutting down: Master
+[2026-12-02 20:46:43 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 20:46:43 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 20:46:43 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 20:46:43 +0000] [7] [INFO] Booting worker with pid: 7
+{"ts": "2026-12-02T20:46:54.300+00:00", "svc": "imdtravel", "cid": "cen1796244311-1", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:46:55.022+00:00", "svc": "imdtravel", "cid": "cen1796244311-2", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:46:56.002+00:00", "svc": "imdtravel", "cid": "cen1796244311-3", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:46:56.419+00:00", "svc": "imdtravel", "cid": "cen1796244311-2", "event": "chamada.saida", "ms": 1396.2, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:46:56.421+00:00", "svc": "imdtravel", "cid": "cen1796244311-1", "event": "chamada.saida", "ms": 2115.4, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:46:56.431+00:00", "svc": "imdtravel", "cid": "cen1796244311-3", "event": "chamada.saida", "ms": 428.0, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:46:57.266+00:00", "svc": "imdtravel", "cid": "cen1796244311-4", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:46:57.294+00:00", "svc": "imdtravel", "cid": "cen1796244311-4", "event": "chamada.saida", "ms": 26.8, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:46:57.997+00:00", "svc": "imdtravel", "cid": "cen1796244311-2", "event": "chamada.saida", "ms": 1572.8, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:46:58.002+00:00", "svc": "imdtravel", "cid": "cen1796244311-3", "event": "chamada.saida", "ms": 1566.6, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:46:58.006+00:00", "svc": "imdtravel", "cid": "cen1796244311-4", "event": "chamada.saida", "ms": 711.0, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:46:58.025+00:00", "svc": "imdtravel", "cid": "cen1796244311-1", "event": "chamada.saida", "ms": 1592.0, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:46:58.077+00:00", "svc": "imdtravel", "cid": "cen1796244311-5", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:46:58.197+00:00", "svc": "imdtravel", "cid": "cen1796244311-5", "event": "chamada.saida", "ms": 119.5, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:46:58.251+00:00", "svc": "imdtravel", "cid": "cen1796244311-5", "event": "chamada.saida", "ms": 49.8, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:46:57.438+00:00", "svc": "imdtravel", "cid": "cen1796244311-2", "event": "chamada.saida", "ms": 1137.6, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:46:57.522+00:00", "svc": "imdtravel", "cid": "cen1796244311-4", "event": "chamada.saida", "ms": 1212.5, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:46:57.588+00:00", "svc": "imdtravel", "cid": "cen1796244311-1", "event": "chamada.saida", "ms": 1259.7, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:46:57.699+00:00", "svc": "imdtravel", "cid": "cen1796244311-5", "event": "chamada.saida", "ms": 1145.3, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:46:57.730+00:00", "svc": "imdtravel", "cid": "cen1796244311-3", "event": "chamada.saida", "ms": 1424.3, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:47:02.270+00:00", "svc": "imdtravel", "cid": "cen1796244311-3", "event": "chamada.saida", "ms": 4538.0, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:47:02.317+00:00", "svc": "imdtravel", "cid": "cen1796244311-1", "event": "chamada.saida", "ms": 4727.8, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:47:02.483+00:00", "svc": "imdtravel", "cid": "cen1796244311-4", "event": "chamada.saida", "ms": 4959.8, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:47:02.489+00:00", "svc": "imdtravel", "cid": "cen1796244311-5", "event": "chamada.saida", "ms": 4788.5, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:47:02.710+00:00", "svc": "imdtravel", "cid": "cen1796244311-2", "event": "chamada.saida", "ms": 5268.2, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:47:03.437+00:00", "svc": "imdtravel", "cid": "cen1796244311-3", "event": "resposta.enviada", "ms": 9132.6, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:47:03.514+00:00", "svc": "imdtravel", "cid": "cen1796244311-5", "event": "resposta.enviada", "ms": 7134.4, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:47:03.548+00:00", "svc": "imdtravel", "cid": "cen1796244311-1", "event": "resposta.enviada", "ms": 10944.6, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:47:03.629+00:00", "svc": "imdtravel", "cid": "cen1796244311-2", "event": "resposta.enviada", "ms": 10304.1, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:47:03.799+00:00", "svc": "imdtravel", "cid": "cen1796244311-4", "event": "resposta.enviada", "ms": 8231.2, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:47:07.541+00:00", "svc": "imdtravel", "cid": "46759e5c-2145-4a23-9ce5-172a933fb950", "event": "requisicao.recebida", "ms": 0, "method": "GET", "path": "/sales"}
+{"ts": "2026-12-02T20:47:07.545+00:00", "svc": "imdtravel", "cid": "46759e5c-2145-4a23-9ce5-172a933fb950", "event": "resposta.enviada", "ms": 4.4, "method": "GET", "path": "/sales", "status": 200}
+[2026-12-02 20:51:14 +0000] [1] [INFO] Handling signal: term
+[2026-12-02 20:51:14 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-02 20:51:22 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 20:51:22 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 20:51:22 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 20:51:22 +0000] [7] [INFO] Booting worker with pid: 7
+{"ts": "2026-12-02T20:51:30.082+00:00", "svc": "imdtravel", "cid": "cen1796244598-1", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:51:30.875+00:00", "svc": "imdtravel", "cid": "cen1796244598-2", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:51:31.895+00:00", "svc": "imdtravel", "cid": "cen1796244598-3", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:51:32.906+00:00", "svc": "imdtravel", "cid": "cen1796244598-4", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:51:33.917+00:00", "svc": "imdtravel", "cid": "cen1796244598-5", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:51:34.057+00:00", "svc": "imdtravel", "cid": "cen1796244598-4", "event": "chamada.saida", "ms": 1150.5, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:51:34.058+00:00", "svc": "imdtravel", "cid": "cen1796244598-2", "event": "chamada.saida", "ms": 3182.2, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:51:34.068+00:00", "svc": "imdtravel", "cid": "cen1796244598-1", "event": "chamada.saida", "ms": 3983.5, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:51:34.071+00:00", "svc": "imdtravel", "cid": "cen1796244598-3", "event": "chamada.saida", "ms": 2175.1, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:51:34.993+00:00", "svc": "imdtravel", "cid": "cen1796244598-2", "event": "chamada.saida", "ms": 932.4, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:51:34.998+00:00", "svc": "imdtravel", "cid": "cen1796244598-3", "event": "chamada.saida", "ms": 926.1, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:51:35.002+00:00", "svc": "imdtravel", "cid": "cen1796244598-4", "event": "chamada.saida", "ms": 938.5, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:51:35.004+00:00", "svc": "imdtravel", "cid": "cen1796244598-1", "event": "chamada.saida", "ms": 935.4, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:51:35.840+00:00", "svc": "imdtravel", "cid": "cen1796244598-4", "event": "chamada.saida", "ms": 832.4, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:51:36.020+00:00", "svc": "imdtravel", "cid": "cen1796244598-1", "event": "chamada.saida", "ms": 1011.3, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:51:36.178+00:00", "svc": "imdtravel", "cid": "cen1796244598-3", "event": "chamada.saida", "ms": 1179.4, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:51:36.309+00:00", "svc": "imdtravel", "cid": "cen1796244598-2", "event": "chamada.saida", "ms": 1315.5, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:51:36.940+00:00", "svc": "imdtravel", "cid": "cen1796244598-5", "event": "chamada.saida", "ms": 3022.1, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:51:36.973+00:00", "svc": "imdtravel", "cid": "cen1796244598-5", "event": "chamada.saida", "ms": 31.3, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:51:37.345+00:00", "svc": "imdtravel", "cid": "cen1796244598-5", "event": "chamada.saida", "ms": 371.1, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:51:37.681+00:00", "svc": "imdtravel", "cid": "cen1796244598-5", "event": "chamada.saida", "ms": 335.4, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:51:37.683+00:00", "svc": "imdtravel", "cid": "cen1796244598-2", "event": "chamada.saida", "ms": 1372.6, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:51:37.690+00:00", "svc": "imdtravel", "cid": "cen1796244598-4", "event": "chamada.saida", "ms": 1847.2, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:51:37.690+00:00", "svc": "imdtravel", "cid": "cen1796244598-3", "event": "chamada.saida", "ms": 1510.3, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:51:37.694+00:00", "svc": "imdtravel", "cid": "cen1796244598-1", "event": "chamada.saida", "ms": 1672.0, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:51:37.706+00:00", "svc": "imdtravel", "cid": "cen1796244598-5", "event": "resposta.enviada", "ms": 3788.8, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:51:37.722+00:00", "svc": "imdtravel", "cid": "cen1796244598-2", "event": "resposta.enviada", "ms": 6846.8, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:51:37.774+00:00", "svc": "imdtravel", "cid": "cen1796244598-4", "event": "resposta.enviada", "ms": 4868.0, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:51:37.790+00:00", "svc": "imdtravel", "cid": "cen1796244598-1", "event": "resposta.enviada", "ms": 7708.4, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:51:37.820+00:00", "svc": "imdtravel", "cid": "cen1796244598-3", "event": "resposta.enviada", "ms": 5924.1, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:51:42.877+00:00", "svc": "imdtravel", "cid": "28639f2a-02cd-49c8-a1bd-5b9a43c87866", "event": "requisicao.recebida", "ms": 0, "method": "GET", "path": "/sales"}
+{"ts": "2026-12-02T20:51:42.889+00:00", "svc": "imdtravel", "cid": "28639f2a-02cd-49c8-a1bd-5b9a43c87866", "event": "resposta.enviada", "ms": 12.7, "method": "GET", "path": "/sales", "status": 200}
+[2026-12-02 20:52:20 +0000] [1] [INFO] Handling signal: term
+[2026-12-02 20:52:20 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-02 20:52:19 +0000] [1] [INFO] Shutting down: Master
+[2026-12-02 20:52:24 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 20:52:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 20:52:24 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 20:52:24 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-02 20:57:53 +0000] [1] [INFO] Handling signal: term
+[2026-12-02 20:57:53 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-02 20:58:01 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 20:58:01 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 20:58:01 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 20:58:01 +0000] [7] [INFO] Booting worker with pid: 7
+{"ts": "2026-12-02T20:58:11.538+00:00", "svc": "imdtravel", "cid": "cen1796244980-1", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:58:12.217+00:00", "svc": "imdtravel", "cid": "cen1796244980-2", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:58:13.056+00:00", "svc": "imdtravel", "cid": "cen1796244980-1", "event": "chamada.saida", "ms": 1513.5, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:58:13.060+00:00", "svc": "imdtravel", "cid": "cen1796244980-2", "event": "chamada.saida", "ms": 841.6, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:58:13.241+00:00", "svc": "imdtravel", "cid": "cen1796244980-3", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:58:13.264+00:00", "svc": "imdtravel", "cid": "cen1796244980-3", "event": "chamada.saida", "ms": 22.5, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:58:14.281+00:00", "svc": "imdtravel", "cid": "cen1796244980-4", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:58:14.305+00:00", "svc": "imdtravel", "cid": "cen1796244980-2", "event": "chamada.saida", "ms": 1239.2, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:58:14.307+00:00", "svc": "imdtravel", "cid": "cen1796244980-1", "event": "chamada.saida", "ms": 1245.9, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:58:14.309+00:00", "svc": "imdtravel", "cid": "cen1796244980-3", "event": "chamada.saida", "ms": 1043.8, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:58:14.318+00:00", "svc": "imdtravel", "cid": "cen1796244980-2", "event": "erro.inesperado", "ms": 0, "error": "InvalidOperation", "detail": "[<class 'decimal.ConversionSyntax'>]"}
+{"ts": "2026-12-02T20:58:14.323+00:00", "svc": "imdtravel", "cid": "cen1796244980-4", "event": "chamada.saida", "ms": 41.5, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:58:14.336+00:00", "svc": "imdtravel", "cid": "cen1796244980-2", "event": "resposta.enviada", "ms": 2119.0, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T20:58:14.415+00:00", "svc": "imdtravel", "cid": "cen1796244980-4", "event": "chamada.saida", "ms": 74.6, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:58:15.255+00:00", "svc": "imdtravel", "cid": "cen1796244980-5", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T20:58:15.278+00:00", "svc": "imdtravel", "cid": "cen1796244980-5", "event": "chamada.saida", "ms": 21.8, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T20:58:15.300+00:00", "svc": "imdtravel", "cid": "cen1796244980-5", "event": "chamada.saida", "ms": 21.1, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T20:58:15.569+00:00", "svc": "imdtravel", "cid": "cen1796244980-4", "event": "chamada.saida", "ms": 1152.8, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:58:15.574+00:00", "svc": "imdtravel", "cid": "cen1796244980-3", "event": "chamada.saida", "ms": 1247.9, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:58:15.703+00:00", "svc": "imdtravel", "cid": "cen1796244980-1", "event": "chamada.saida", "ms": 1378.9, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:58:15.814+00:00", "svc": "imdtravel", "cid": "cen1796244980-5", "event": "chamada.saida", "ms": 513.6, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T20:58:18.547+00:00", "svc": "imdtravel", "cid": "cen1796244980-5", "event": "chamada.saida", "ms": 2730.7, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:58:18.554+00:00", "svc": "imdtravel", "cid": "cen1796244980-4", "event": "chamada.saida", "ms": 2981.7, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:58:18.560+00:00", "svc": "imdtravel", "cid": "cen1796244980-1", "event": "chamada.saida", "ms": 2854.9, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:58:18.564+00:00", "svc": "imdtravel", "cid": "cen1796244980-3", "event": "chamada.saida", "ms": 2988.8, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "status": 201}
+{"ts": "2026-12-02T20:58:18.597+00:00", "svc": "imdtravel", "cid": "cen1796244980-1", "event": "resposta.enviada", "ms": 7058.4, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:58:18.621+00:00", "svc": "imdtravel", "cid": "cen1796244980-4", "event": "resposta.enviada", "ms": 4339.9, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:58:18.686+00:00", "svc": "imdtravel", "cid": "cen1796244980-5", "event": "resposta.enviada", "ms": 3430.3, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:58:18.721+00:00", "svc": "imdtravel", "cid": "cen1796244980-3", "event": "resposta.enviada", "ms": 5479.5, "method": "POST", "path": "/buyTicket", "status": 201}
+{"ts": "2026-12-02T20:58:24.226+00:00", "svc": "imdtravel", "cid": "422bf01e-1e9a-45ba-a43e-1f1467c030e6", "event": "requisicao.recebida", "ms": 0, "method": "GET", "path": "/sales"}
+{"ts": "2026-12-02T20:58:24.251+00:00", "svc": "imdtravel", "cid": "422bf01e-1e9a-45ba-a43e-1f1467c030e6", "event": "resposta.enviada", "ms": 25.7, "method": "GET", "path": "/sales", "status": 200}
+[2026-12-02 20:59:19 +0000] [1] [INFO] Handling signal: term
+[2026-12-02 20:59:19 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-02 20:59:21 +0000] [1] [INFO] Shutting down: Master
+[2026-12-02 20:59:26 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 20:59:26 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 20:59:26 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 20:59:26 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-02 21:04:15 +0000] [1] [INFO] Handling signal: term
+[2026-12-02 21:04:16 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-02 21:04:18 +0000] [1] [INFO] Shutting down: Master
+[2026-12-02 21:04:24 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 21:04:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 21:04:24 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 21:04:24 +0000] [7] [INFO] Booting worker with pid: 7
+{"ts": "2026-12-02T21:04:31.506+00:00", "svc": "imdtravel", "cid": "cen1796245378-1", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:04:32.264+00:00", "svc": "imdtravel", "cid": "cen1796245378-2", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:04:32.810+00:00", "svc": "imdtravel", "cid": "cen1796245378-2", "event": "chamada.saida", "ms": 544.3, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:04:32.821+00:00", "svc": "imdtravel", "cid": "cen1796245378-1", "event": "chamada.saida", "ms": 1312.7, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:04:33.270+00:00", "svc": "imdtravel", "cid": "cen1796245378-3", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:04:33.307+00:00", "svc": "imdtravel", "cid": "cen1796245378-3", "event": "chamada.saida", "ms": 35.5, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:04:34.144+00:00", "svc": "imdtravel", "cid": "cen1796245378-2", "event": "chamada.saida", "ms": 1330.6, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:04:34.155+00:00", "svc": "imdtravel", "cid": "cen1796245378-3", "event": "chamada.saida", "ms": 847.2, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:04:34.161+00:00", "svc": "imdtravel", "cid": "cen1796245378-1", "event": "chamada.saida", "ms": 1335.0, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:04:34.312+00:00", "svc": "imdtravel", "cid": "cen1796245378-4", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:04:34.351+00:00", "svc": "imdtravel", "cid": "cen1796245378-4", "event": "chamada.saida", "ms": 37.5, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:04:34.379+00:00", "svc": "imdtravel", "cid": "cen1796245378-4", "event": "chamada.saida", "ms": 25.1, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:04:35.285+00:00", "svc": "imdtravel", "cid": "cen1796245378-5", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:04:35.304+00:00", "svc": "imdtravel", "cid": "cen1796245378-5", "event": "chamada.saida", "ms": 18.8, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:04:35.324+00:00", "svc": "imdtravel", "cid": "cen1796245378-5", "event": "chamada.saida", "ms": 18.5, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:04:39.192+00:00", "svc": "imdtravel", "cid": "cen1796245378-2", "event": "chamada.falhou", "ms": 5047.5, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:04:39.194+00:00", "svc": "imdtravel", "cid": "cen1796245378-2", "event": "resposta.enviada", "ms": 6929.6, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:04:39.196+00:00", "svc": "imdtravel", "cid": "cen1796245378-1", "event": "chamada.falhou", "ms": 5028.4, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:04:39.197+00:00", "svc": "imdtravel", "cid": "cen1796245378-1", "event": "resposta.enviada", "ms": 7691.0, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:04:39.198+00:00", "svc": "imdtravel", "cid": "cen1796245378-3", "event": "chamada.falhou", "ms": 5041.8, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:04:39.199+00:00", "svc": "imdtravel", "cid": "cen1796245378-4", "event": "chamada.falhou", "ms": 4819.2, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:04:39.201+00:00", "svc": "imdtravel", "cid": "cen1796245378-3", "event": "resposta.enviada", "ms": 5931.2, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:04:39.202+00:00", "svc": "imdtravel", "cid": "cen1796245378-5", "event": "chamada.falhou", "ms": 3877.5, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:04:39.205+00:00", "svc": "imdtravel", "cid": "cen1796245378-4", "event": "resposta.enviada", "ms": 4892.3, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:04:39.210+00:00", "svc": "imdtravel", "cid": "cen1796245378-5", "event": "resposta.enviada", "ms": 3925.6, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:04:40.266+00:00", "svc": "imdtravel", "cid": "4d3b93b7-9b5f-4037-8b52-a18698ac8945", "event": "requisicao.recebida", "ms": 0, "method": "GET", "path": "/sales"}
+{"ts": "2026-12-02T21:04:40.270+00:00", "svc": "imdtravel", "cid": "4d3b93b7-9b5f-4037-8b52-a18698ac8945", "event": "resposta.enviada", "ms": 4.0, "method": "GET", "path": "/sales", "status": 200}
+[2026-12-02 21:05:11 +0000] [1] [INFO] Handling signal: term
+[2026-12-02 21:05:12 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-02 21:05:13 +0000] [1] [INFO] Shutting down: Master
+[2026-12-02 21:05:17 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 21:05:17 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 21:05:17 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 21:05:17 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-02 21:13:27 +0000] [1] [INFO] Handling signal: term
+[2026-12-02 21:13:27 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-02 21:13:36 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 21:13:36 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 21:13:36 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 21:13:36 +0000] [8] [INFO] Booting worker with pid: 8
+{"ts": "2026-12-02T21:13:44.206+00:00", "svc": "imdtravel", "cid": "cen1796245953-1", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:13:44.750+00:00", "svc": "imdtravel", "cid": "cen1796245953-1", "event": "chamada.saida", "ms": 541.6, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:13:44.998+00:00", "svc": "imdtravel", "cid": "cen1796245953-2", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:13:45.035+00:00", "svc": "imdtravel", "cid": "cen1796245953-2", "event": "chamada.saida", "ms": 35.8, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:13:45.424+00:00", "svc": "imdtravel", "cid": "cen1796245953-1", "event": "chamada.saida", "ms": 672.8, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:13:45.430+00:00", "svc": "imdtravel", "cid": "cen1796245953-2", "event": "chamada.saida", "ms": 394.0, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:13:45.992+00:00", "svc": "imdtravel", "cid": "cen1796245953-3", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:13:46.010+00:00", "svc": "imdtravel", "cid": "cen1796245953-3", "event": "chamada.saida", "ms": 15.4, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:13:46.029+00:00", "svc": "imdtravel", "cid": "cen1796245953-3", "event": "chamada.saida", "ms": 18.2, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:13:46.312+00:00", "svc": "imdtravel", "cid": "cen1796245953-1", "event": "chamada.saida", "ms": 886.3, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T21:13:46.473+00:00", "svc": "imdtravel", "cid": "cen1796245953-2", "event": "chamada.saida", "ms": 1040.6, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T21:13:46.557+00:00", "svc": "imdtravel", "cid": "cen1796245953-2", "event": "chamada.falhou", "ms": 79.2, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:13:46.558+00:00", "svc": "imdtravel", "cid": "cen1796245953-2", "event": "resposta.enviada", "ms": 1559.5, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:13:46.564+00:00", "svc": "imdtravel", "cid": "cen1796245953-1", "event": "chamada.falhou", "ms": 251.3, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:13:46.565+00:00", "svc": "imdtravel", "cid": "cen1796245953-1", "event": "resposta.enviada", "ms": 2359.2, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:13:46.788+00:00", "svc": "imdtravel", "cid": "cen1796245953-3", "event": "chamada.saida", "ms": 758.2, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T21:13:46.794+00:00", "svc": "imdtravel", "cid": "cen1796245953-3", "event": "chamada.falhou", "ms": 4.4, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:13:46.795+00:00", "svc": "imdtravel", "cid": "cen1796245953-3", "event": "resposta.enviada", "ms": 803.1, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:13:47.000+00:00", "svc": "imdtravel", "cid": "cen1796245953-4", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:13:47.017+00:00", "svc": "imdtravel", "cid": "cen1796245953-4", "event": "chamada.saida", "ms": 16.0, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:13:47.036+00:00", "svc": "imdtravel", "cid": "cen1796245953-4", "event": "chamada.saida", "ms": 17.8, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:13:47.440+00:00", "svc": "imdtravel", "cid": "cen1796245953-4", "event": "chamada.saida", "ms": 403.0, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T21:13:47.445+00:00", "svc": "imdtravel", "cid": "cen1796245953-4", "event": "chamada.falhou", "ms": 4.3, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:13:47.446+00:00", "svc": "imdtravel", "cid": "cen1796245953-4", "event": "resposta.enviada", "ms": 445.6, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:13:48.035+00:00", "svc": "imdtravel", "cid": "cen1796245953-5", "event": "requisicao.recebida", "ms": 0, "method": "POST", "path": "/buyTicket"}
+{"ts": "2026-12-02T21:13:48.052+00:00", "svc": "imdtravel", "cid": "cen1796245953-5", "event": "chamada.saida", "ms": 16.5, "dependency": "airlineshub", "method": "GET", "url": "http://airlineshub:8080/flight", "status": 200}
+{"ts": "2026-12-02T21:13:48.071+00:00", "svc": "imdtravel", "cid": "cen1796245953-5", "event": "chamada.saida", "ms": 18.2, "dependency": "exchange", "method": "GET", "url": "http://exchange:8080/convert", "status": 200}
+{"ts": "2026-12-02T21:13:48.825+00:00", "svc": "imdtravel", "cid": "cen1796245953-5", "event": "chamada.saida", "ms": 753.5, "dependency": "airlineshub", "method": "POST", "url": "http://airlineshub:8080/sell", "status": 201}
+{"ts": "2026-12-02T21:13:48.834+00:00", "svc": "imdtravel", "cid": "cen1796245953-5", "event": "chamada.falhou", "ms": 7.4, "dependency": "fidelity", "method": "POST", "url": "http://fidelity:8080/bonus", "error": "ConnectionError"}
+{"ts": "2026-12-02T21:13:48.834+00:00", "svc": "imdtravel", "cid": "cen1796245953-5", "event": "resposta.enviada", "ms": 799.8, "method": "POST", "path": "/buyTicket", "status": 500}
+{"ts": "2026-12-02T21:13:58.449+00:00", "svc": "imdtravel", "cid": "79342abd-a614-4119-aa7c-f90a5980429b", "event": "requisicao.recebida", "ms": 0, "method": "GET", "path": "/sales"}
+{"ts": "2026-12-02T21:13:58.453+00:00", "svc": "imdtravel", "cid": "79342abd-a614-4119-aa7c-f90a5980429b", "event": "resposta.enviada", "ms": 4.3, "method": "GET", "path": "/sales", "status": 200}
+[2026-12-02 21:14:22 +0000] [1] [INFO] Handling signal: term
+[2026-12-02 21:14:22 +0000] [8] [INFO] Worker exiting (pid: 8)
+[2026-12-02 21:14:23 +0000] [1] [INFO] Shutting down: Master
+[2026-12-02 21:14:28 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-02 21:14:28 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-02 21:14:28 +0000] [1] [INFO] Using worker: gthread
+[2026-12-02 21:14:28 +0000] [7] [INFO] Booting worker with pid: 7
+{"ts":"2026-12-02T21:13:05.285Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.exchange.ExchangeApplication","msg":"Starting ExchangeApplication v1.0.0 using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)"}
+{"ts":"2026-12-02T21:13:05.733Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.exchange.ExchangeApplication","msg":"No active profile set, falling back to 1 default profile: \"default\""}
+{"ts":"2026-12-02T21:13:17.585Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.boot.web.embedded.tomcat.TomcatWebServer","msg":"Tomcat initialized with port 8080 (http)"}
+{"ts":"2026-12-02T21:13:17.682Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.StandardService","msg":"Starting service [Tomcat]"}
+{"ts":"2026-12-02T21:13:17.683Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.StandardEngine","msg":"Starting Servlet engine: [Apache Tomcat/10.1.40]"}
+{"ts":"2026-12-02T21:13:17.910Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/]","msg":"Initializing Spring embedded WebApplicationContext"}
+{"ts":"2026-12-02T21:13:17.927Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext","msg":"Root WebApplicationContext: initialization completed in 11830 ms"}
+{"ts":"2026-12-02T21:13:21.640Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.boot.web.embedded.tomcat.TomcatWebServer","msg":"Tomcat started on port 8080 (http) with context path '/'"}
+{"ts":"2026-12-02T21:13:21.726Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.exchange.ExchangeApplication","msg":"Started ExchangeApplication in 24.783 seconds (process running for 34.792)"}
+{"ts":"2026-12-02T21:13:23.964Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/]","msg":"Initializing Spring DispatcherServlet 'dispatcherServlet'"}
+{"ts":"2026-12-02T21:13:23.965Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.web.servlet.DispatcherServlet","msg":"Initializing Servlet 'dispatcherServlet'"}
+{"ts":"2026-12-02T21:13:23.970Z","svc":"exchange","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.web.servlet.DispatcherServlet","msg":"Completed initialization in 3 ms"}
+{"ts":"2026-12-02T21:13:44.815Z","svc":"exchange","cid":"cen1796245953-1","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert recebida","method":"GET","path":"/convert","cidGerado":false}
+{"ts":"2026-12-02T21:13:45.065Z","svc":"exchange","cid":"cen1796245953-2","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert recebida","method":"GET","path":"/convert","cidGerado":false}
+{"ts":"2026-12-02T21:13:45.417Z","svc":"exchange","cid":"cen1796245953-1","event":"resposta.enviada","ms":642,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert respondida com 200 em 642 ms","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-02T21:13:45.421Z","svc":"exchange","cid":"cen1796245953-2","event":"resposta.enviada","ms":355,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert respondida com 200 em 355 ms","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-02T21:13:46.021Z","svc":"exchange","cid":"cen1796245953-3","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert recebida","method":"GET","path":"/convert","cidGerado":false}
+{"ts":"2026-12-02T21:13:46.027Z","svc":"exchange","cid":"cen1796245953-3","event":"resposta.enviada","ms":6,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert respondida com 200 em 6 ms","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-02T21:13:47.026Z","svc":"exchange","cid":"cen1796245953-4","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert recebida","method":"GET","path":"/convert","cidGerado":false}
+{"ts":"2026-12-02T21:13:47.033Z","svc":"exchange","cid":"cen1796245953-4","event":"resposta.enviada","ms":7,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert respondida com 200 em 7 ms","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-02T21:13:48.062Z","svc":"exchange","cid":"cen1796245953-5","event":"requisicao.recebida","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert recebida","method":"GET","path":"/convert","cidGerado":false}
+{"ts":"2026-12-02T21:13:48.069Z","svc":"exchange","cid":"cen1796245953-5","event":"resposta.enviada","ms":6,"level":"INFO","logger":"br.ufrn.imdtravel.common.log.Correlacao","msg":"GET /convert respondida com 200 em 6 ms","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-02T21:14:11.554Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.fidelity.FidelityApplication","msg":"Starting FidelityApplication v1.0.0 using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)"}
+{"ts":"2026-12-02T21:14:11.613Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.fidelity.FidelityApplication","msg":"No active profile set, falling back to 1 default profile: \"default\""}
+{"ts":"2026-12-02T21:14:16.012Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.boot.web.embedded.tomcat.TomcatWebServer","msg":"Tomcat initialized with port 8080 (http)"}
+{"ts":"2026-12-02T21:14:16.053Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.StandardService","msg":"Starting service [Tomcat]"}
+{"ts":"2026-12-02T21:14:16.054Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.StandardEngine","msg":"Starting Servlet engine: [Apache Tomcat/10.1.40]"}
+{"ts":"2026-12-02T21:14:16.194Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/]","msg":"Initializing Spring embedded WebApplicationContext"}
+{"ts":"2026-12-02T21:14:16.199Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext","msg":"Root WebApplicationContext: initialization completed in 4426 ms"}
+{"ts":"2026-12-02T21:14:18.661Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.boot.web.embedded.tomcat.TomcatWebServer","msg":"Tomcat started on port 8080 (http) with context path '/'"}
+{"ts":"2026-12-02T21:14:18.725Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"br.ufrn.imdtravel.fidelity.FidelityApplication","msg":"Started FidelityApplication in 10.508 seconds (process running for 13.618)"}
+{"ts":"2026-12-02T21:14:21.221Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/]","msg":"Initializing Spring DispatcherServlet 'dispatcherServlet'"}
+{"ts":"2026-12-02T21:14:21.222Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.web.servlet.DispatcherServlet","msg":"Initializing Servlet 'dispatcherServlet'"}
+{"ts":"2026-12-02T21:14:21.225Z","svc":"fidelity","cid":null,"event":"log","ms":null,"level":"INFO","logger":"org.springframework.web.servlet.DispatcherServlet","msg":"Completed initialization in 2 ms"}

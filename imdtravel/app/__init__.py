@@ -11,6 +11,7 @@ from .correlation import register_correlation
 from .clients import Dependencies
 from .storage import SalesStore
 from .routes import bp
+from .bonus_worker import BonusOutboxWorker
 
 
 def create_app(config: Config | None = None) -> Flask:
@@ -26,7 +27,12 @@ def create_app(config: Config | None = None) -> Flask:
     store = SalesStore(config.sales_dir)
     store.init()
     app.extensions["store"] = store
-    app.extensions["deps"] = Dependencies(config)
+    deps = Dependencies(config, store)
+    app.extensions["deps"] = deps
+    if config.bonus_worker_enabled:
+        worker = BonusOutboxWorker(store, deps, config)
+        worker.start()
+        app.extensions["bonus_worker"] = worker
 
     register_correlation(app)
     register_error_handlers(app)

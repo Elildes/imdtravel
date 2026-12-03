@@ -25,6 +25,24 @@ def health():
     return jsonify(status="ok", uptimeS=uptime)
 
 
+@bp.get("/status")
+def status():
+    circuits = current_app.extensions["deps"].circuit_status()
+    bonus_counts = current_app.extensions["store"].bonus_counts()
+    pending = bonus_counts.get("pending", 0)
+    uncertain = bonus_counts.get("uncertain", 0)
+    degraded = any(state != "closed" for state in circuits.values()) or pending > 0 or uncertain > 0
+    return jsonify(
+        status="degraded" if degraded else "ok",
+        dependencies=circuits,
+        bonusOutbox={
+            "pending": pending,
+            "uncertain": uncertain,
+            "delivered": bonus_counts.get("delivered", 0),
+        },
+    )
+
+
 @bp.post("/buyTicket")
 def buy_ticket_endpoint():
     # Toda validação acontece ANTES de qualquer chamada externa:
@@ -41,4 +59,5 @@ def buy_ticket_endpoint():
         current_app.extensions["store"],
         flight, day, user, g.cid,
     )
-    return jsonify(resultado), 201
+    status = 200 if resultado.get("outcome") == "unknown" else 201
+    return jsonify(resultado), status
