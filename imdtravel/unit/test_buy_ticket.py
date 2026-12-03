@@ -330,3 +330,29 @@ def test_sell_com_conexao_derrubada_depois_de_enviar_e_incerto(client, deps_ok):
     r = client.post("/buyTicket", json=PEDIDO)
     assert r.status_code == 200
     assert r.get_json()["outcome"] == "unknown"
+
+
+@pytest.mark.parametrize("erro", [
+    requests.ConnectionError("Connection refused"),
+    requests.ConnectionError("Connection aborted: RemoteDisconnected"),
+])
+def test_crash_do_fidelity_deixa_o_bonus_pendente(client, deps_ok, erro):
+    deps_ok.post(f"{FID}/bonus", exc=erro)
+    r = client.post("/buyTicket", json=PEDIDO)
+    assert r.status_code == 201
+    assert r.get_json()["degradations"] == ["bonus-pending"]
+    assert client.get("/status").get_json()["bonusOutbox"]["pending"] == 1
+
+
+def test_fidelity_sem_resposta_deixa_o_bonus_incerto(client, deps_ok):
+    deps_ok.post(f"{FID}/bonus", exc=requests.ReadTimeout("sem resposta"))
+    r = client.post("/buyTicket", json=PEDIDO)
+    assert r.status_code == 201
+    assert r.get_json()["degradations"] == ["bonus-outcome-unknown"]
+
+
+def test_sell_que_nem_conectou_responde_504_sem_venda(client, deps_ok):
+    deps_ok.post(f"{HUB}/sell", exc=requests.ConnectTimeout("sem conexão"))
+    r = client.post("/buyTicket", json=PEDIDO)
+    assert r.status_code == 504
+    assert client.get("/sales").get_json() == []

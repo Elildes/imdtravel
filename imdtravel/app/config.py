@@ -17,6 +17,7 @@ class Config:
     convert_timeout_ms: int = 400
     sell_timeout_ms: int = 1800
     bonus_timeout_ms: int = 400
+    connect_timeout_ms: int = 200
     flight_cache_max_age_sec: int = 86400
     exchange_cache_max_age_sec: int = 60
     exchange_fallback_rate: Decimal = Decimal("5.50")
@@ -83,6 +84,7 @@ class Config:
             convert_timeout_ms=positive_int("CONVERT_TIMEOUT_MS", 400),
             sell_timeout_ms=positive_int("SELL_TIMEOUT_MS", 1800),
             bonus_timeout_ms=positive_int("BONUS_TIMEOUT_MS", 400),
+            connect_timeout_ms=positive_int("CONNECT_TIMEOUT_MS", 200),
             flight_cache_max_age_sec=positive_int("FLIGHT_CACHE_MAX_AGE_SEC", 86400),
             exchange_cache_max_age_sec=positive_int("EXCHANGE_CACHE_MAX_AGE_SEC", 60),
             exchange_fallback_rate=fallback_rate,

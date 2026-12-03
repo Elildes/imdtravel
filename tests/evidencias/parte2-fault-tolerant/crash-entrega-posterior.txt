@@ -1,0 +1,38 @@
+# Crash: bônus entregue depois que o Fidelity volta (P5)
+# O cenario.sh conta os bônus assim que o /health do Fidelity volta, antes da outbox reenviar.
+# Conferência feita depois, direto no Fidelity, para o usuário do crash.log (2026-12-03T02:08:59Z).
+
+$ curl http://fidelity:8080/points?user=cen1796263632
+{
+  "user": "cen1796263632",
+  "totalPoints": 2345,
+  "entries": [
+    {
+      "bonus": 469,
+      "cid": "cen1796263632-1",
+      "ts": "2026-12-03T02:07:58.647474501Z"
+    },
+    {
+      "bonus": 469,
+      "cid": "cen1796263632-2",
+      "ts": "2026-12-03T02:07:59.430125626Z"
+    },
+    {
+      "bonus": 469,
+      "cid": "cen1796263632-3",
+      "ts": "2026-12-03T02:08:00.718491127Z"
+    },
+    {
+      "bonus": 469,
+      "cid": "cen1796263632-4",
+      "ts": "2026-12-03T02:08:01.496983586Z"
+    },
+    {
+      "bonus": 469,
+      "cid": "cen1796263632-5",
+      "ts": "2026-12-03T02:08:02.273276419Z"
+    }
+  ]
+}
+
+# 5 compras de IMD200 (valueUSD 469.50, bônus 469): 5 entradas e 2345 pontos = 5 × 469, cada bônus uma vez só.
