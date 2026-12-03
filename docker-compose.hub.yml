@@ -1,4 +1,4 @@
-# IMDTravel — Parte 1 (BASELINE), usando as imagens publicadas no Docker Hub.
+# IMDTravel — Parte 2 (FAULT-TOLERANT), usando as imagens publicadas no Docker Hub.
 #
 # Para quem só quer rodar o sistema:
 #   1. baixe só este arquivo numa pasta vazia, com o nome docker-compose.yml
@@ -19,7 +19,7 @@ x-healthcheck: &healthcheck
 
 services:
   airlineshub:
-    image: gibeonufrn/imdtravel-airlineshub:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-airlineshub:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
       CATALOG_FLIGHTS: ${CATALOG_FLIGHTS:-IMD100,IMD200,IMD300}
@@ -30,10 +30,14 @@ services:
       CATALOG_SEATS: ${CATALOG_SEATS:-20}
       SELL_MIN_MS: ${SELL_MIN_MS:-300}
       SELL_MAX_MS: ${SELL_MAX_MS:-900}
+      FAULT_FLIGHT_P: ${FAULT_FLIGHT_P:-0}
+      FAULT_FLIGHT_TTL_SEC: ${FAULT_FLIGHT_TTL_SEC:-0}
+      FAULT_SELL_P: ${FAULT_SELL_P:-0}
+      FAULT_SELL_TTL_SEC: ${FAULT_SELL_TTL_SEC:-0}
     healthcheck: *healthcheck
 
   exchange:
-    image: gibeonufrn/imdtravel-exchange:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-exchange:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
       EXCHANGE_INITIAL_RATE: ${EXCHANGE_INITIAL_RATE:-5.50}
@@ -41,31 +45,49 @@ services:
       EXCHANGE_MAX_STEP_PCT: ${EXCHANGE_MAX_STEP_PCT:-0.3}
       EXCHANGE_MIN: ${EXCHANGE_MIN:-5.00}
       EXCHANGE_MAX: ${EXCHANGE_MAX:-6.00}
+      FAULT_CONVERT_P: ${FAULT_CONVERT_P:-0}
+      FAULT_CONVERT_TTL_SEC: ${FAULT_CONVERT_TTL_SEC:-0}
     healthcheck: *healthcheck
 
   fidelity:
-    image: gibeonufrn/imdtravel-fidelity:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-fidelity:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
+      FAULT_BONUS_P: ${FAULT_BONUS_P:-0}
+      FAULT_BONUS_TTL_SEC: ${FAULT_BONUS_TTL_SEC:-0}
     healthcheck: *healthcheck
 
   imdtravel:
-    image: gibeonufrn/imdtravel-imdtravel:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-imdtravel:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
       SALES_DIR: /data
       AIRLINESHUB_URL: http://airlineshub:8080
       EXCHANGE_URL: http://exchange:8080
       FIDELITY_URL: http://fidelity:8080
+      CATALOG_FLIGHTS: ${CATALOG_FLIGHTS:-IMD100,IMD200,IMD300}
+      CATALOG_BASE_PRICES: ${CATALOG_BASE_PRICES:-350.50,420.50,510.50}
+      CATALOG_PRICE_STEP_PER_DAY: ${CATALOG_PRICE_STEP_PER_DAY:-12.25}
+      CATALOG_START_DATE: ${CATALOG_START_DATE:-2026-12-01}
+      CATALOG_DAYS: ${CATALOG_DAYS:-7}
+      PURCHASE_DEADLINE_MS: ${PURCHASE_DEADLINE_MS:-5000}
+      FLIGHT_TIMEOUT_MS: ${FLIGHT_TIMEOUT_MS:-1200}
+      CONVERT_TIMEOUT_MS: ${CONVERT_TIMEOUT_MS:-400}
+      SELL_TIMEOUT_MS: ${SELL_TIMEOUT_MS:-1800}
+      BONUS_TIMEOUT_MS: ${BONUS_TIMEOUT_MS:-400}
+      FLIGHT_CACHE_MAX_AGE_SEC: ${FLIGHT_CACHE_MAX_AGE_SEC:-86400}
+      EXCHANGE_CACHE_MAX_AGE_SEC: ${EXCHANGE_CACHE_MAX_AGE_SEC:-60}
+      EXCHANGE_FALLBACK_RATE: ${EXCHANGE_FALLBACK_RATE:-5.50}
+      CB_FAILURE_THRESHOLD: ${CB_FAILURE_THRESHOLD:-3}
+      CB_OPEN_MS: ${CB_OPEN_MS:-2000}
+      BONUS_RETRY_INITIAL_MS: ${BONUS_RETRY_INITIAL_MS:-1000}
+      BONUS_RETRY_MAX_MS: ${BONUS_RETRY_MAX_MS:-30000}
+      BONUS_WORKER_ENABLED: ${BONUS_WORKER_ENABLED:-true}
     ports:
       - "${IMDTRAVEL_HOST_PORT:-8080}:8080"   # a única porta exposta ao hospedeiro
     volumes:
       - sales-data:/data
     healthcheck: *healthcheck
-    depends_on:
-      airlineshub: { condition: service_healthy }
-      exchange:    { condition: service_healthy }
-      fidelity:    { condition: service_healthy }
 
 volumes:
   sales-data:

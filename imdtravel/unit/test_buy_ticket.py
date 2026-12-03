@@ -1,6 +1,10 @@
+import sqlite3
+import time
+
 import pytest
 import requests
 
+from app.bonus_worker import BonusOutboxWorker
 from conftest import EXC, FID, HUB, PEDIDO
 
 
@@ -9,11 +13,13 @@ def test_compra_ok(client, deps_ok):
     assert r.status_code == 201
     corpo = r.get_json()
     assert set(corpo) == {"transactionId", "flight", "day", "user", "valueUSD",
-                          "valueBRL", "rate", "rateAsOf", "bonus"}
+                          "valueBRL", "rate", "rateAsOf", "bonus", "degraded", "degradations"}
     assert corpo["valueUSD"] == 350.5
     assert corpo["rate"] == 5.5
     assert corpo["valueBRL"] == 1927.75      # 350.50 x 5.50
     assert corpo["bonus"] == 350             # parte inteira do preço
+    assert corpo["degraded"] is False
+    assert corpo["degradations"] == []
     assert corpo["transactionId"] == "TX-1"
     assert r.headers["X-Correlation-Id"] == "cid-1"
 
@@ -44,10 +50,10 @@ def test_bonus_enviado_ao_fidelity(client, deps_ok):
     assert bonus.json() == {"user": "ana", "bonus": 350}
 
 
-def test_nenhuma_chamada_tem_timeout(client, deps_ok):
-    """Requisito da Parte 1: sem timeout (o padrão do requests é None)."""
+def test_todas_as_chamadas_tem_timeout_limitado(client, deps_ok):
     client.post("/buyTicket", json=PEDIDO)
-    assert all(h.timeout is None for h in deps_ok.request_history)
+    assert all(isinstance(h.timeout, tuple) and len(h.timeout) == 2
+               for h in deps_ok.request_history)
 
 
 def test_cid_gerado_quando_ausente(client, deps_ok):
@@ -55,6 +61,21 @@ def test_cid_gerado_quando_ausente(client, deps_ok):
     cid = r.headers["X-Correlation-Id"]
     assert cid
     assert client.get("/sales").get_json()[0]["correlationId"] == cid
+
+
+def test_status_informa_circuitos_e_outbox(client):
+    response = client.get("/status")
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "status": "ok",
+        "dependencies": {
+            "flight": "closed",
+            "convert": "closed",
+            "sell": "closed",
+            "bonus": "closed",
+        },
+        "bonusOutbox": {"pending": 0, "uncertain": 0, "delivered": 0},
+    }
 
 
 def test_compra_gravada_em_sales(client, deps_ok):
@@ -106,32 +127,114 @@ def test_esgotado_409_sem_bonus(client, deps_ok):
     assert client.get("/sales").get_json() == []
 
 
-def test_fidelity_com_erro_derruba_a_compra_mas_o_assento_foi_vendido(client, deps_ok):
-    """O defeito de projeto que a Parte 1 quer evidenciar."""
+def test_fidelity_com_erro_nao_derruba_a_compra(client, deps_ok):
     deps_ok.post(f"{FID}/bonus", status_code=500)
     r = client.post("/buyTicket", json=PEDIDO)
-    assert r.status_code == 500
-    assert r.get_json() == {"error": "dependency-failure", "service": "fidelity"}
-    assert any(h.path == "/sell" for h in deps_ok.request_history)   # assento consumido
-    assert client.get("/sales").get_json() == []                    # e sem registro
+    assert r.status_code == 201
+    assert "bonus-outcome-unknown" in r.get_json()["degradations"]
+    assert len(client.get("/sales").get_json()) == 1
 
 
-def test_exchange_fora_do_ar_500_antes_de_vender(client, deps_ok):
+def test_exchange_fora_do_ar_usa_fallback_valido(client, deps_ok):
     deps_ok.get(f"{EXC}/convert", exc=requests.ConnectionError("recusada"))
     r = client.post("/buyTicket", json=PEDIDO)
-    assert r.status_code == 500
-    assert r.get_json()["error"] == "dependency-failure"
-    assert not any(h.path == "/sell" for h in deps_ok.request_history)
+    assert r.status_code == 201
+    assert r.get_json()["rate"] == 5.5
+    assert "exchange-fallback" in r.get_json()["degradations"]
+    assert any(h.path == "/sell" for h in deps_ok.request_history)
 
 
-def test_resposta_que_nao_e_json_vira_500(client, deps_ok):
+def test_resposta_que_nao_e_json_usa_fallback_valido(client, deps_ok):
     deps_ok.get(f"{EXC}/convert", text="<html>erro</html>")
     r = client.post("/buyTicket", json=PEDIDO)
-    assert r.status_code == 500
-    assert r.get_json() == {"error": "dependency-failure", "service": "exchange"}
+    assert r.status_code == 201
+    assert "exchange-fallback" in r.get_json()["degradations"]
+
+
+def test_taxa_invalida_nao_chega_a_venda(client, deps_ok):
+    deps_ok.get(f"{EXC}/convert", json={"rate": "NaN", "asOf": "2026-12-01T10:00:00Z"})
+    r = client.post("/buyTicket", json=PEDIDO)
+    assert r.status_code == 201
+    assert r.get_json()["rate"] == 5.5
+    assert "exchange-fallback" in r.get_json()["degradations"]
+    assert client.get("/sales").get_json()[0]["valueBRL"] == 1927.75
+
+
+def test_cache_de_voo_e_usado_depois_de_timeout(client, deps_ok, app):
+    store = app.extensions["store"]
+    store.cache_put("flight:IMD100:2026-12-01", {"priceUSD": 350.50})
+    deps_ok.get(f"{HUB}/flight", exc=requests.Timeout("lento"))
+    r = client.post("/buyTicket", json=PEDIDO)
+    assert r.status_code == 201
+    assert "flight-cache" in r.get_json()["degradations"]
+
+
+def test_catalogo_permite_compra_de_voo_lento_sem_cache_previo(client, deps_ok):
+    deps_ok.get(f"{HUB}/flight", exc=requests.Timeout("lento"))
+    r = client.post("/buyTicket", json=PEDIDO)
+    assert r.status_code == 201
+    assert r.get_json()["valueUSD"] == 350.5
+    assert "flight-catalog" in r.get_json()["degradations"]
+
+
+def test_sell_sem_resposta_nao_e_repetido_e_nao_confirma_venda(client, deps_ok):
+    deps_ok.post(f"{HUB}/sell", exc=requests.Timeout("resposta omitida"))
+    r = client.post("/buyTicket", json=PEDIDO)
+    assert r.status_code == 503
+    assert r.get_json() == {"error": "sale-outcome-unknown", "outcome": "unknown"}
+    assert sum(h.path == "/sell" for h in deps_ok.request_history) == 1
+    assert client.get("/sales").get_json() == []
+
+
+def test_circuito_aberto_interrompe_chamadas_repetidas(app, deps_ok):
+    deps_ok.get(f"{HUB}/flight", exc=requests.ConnectionError("indisponível"))
+    deps = app.extensions["deps"]
+    for _ in range(4):
+        flight = deps.get_flight(
+            PEDIDO["flight"], PEDIDO["day"], "cid-circuit", time.monotonic() + 5,
+        )
+        assert flight["_degradation"] == "flight-catalog"
+    assert sum(h.path == "/flight" for h in deps_ok.request_history) == 3
+
+
+def test_bonus_pendente_e_entregue_depois_da_recuperacao(client, deps_ok, app, monkeypatch):
+    original_request = requests.request
+    recusada = True
+
+    def request_com_fidelity_indisponivel(method, url, *args, **kwargs):
+        nonlocal recusada
+        if url == f"{FID}/bonus" and recusada:
+            recusada = False
+            raise requests.ConnectionError("Connection refused")
+        return original_request(method, url, *args, **kwargs)
+
+    monkeypatch.setattr("app.clients.requests.request", request_com_fidelity_indisponivel)
+    r = client.post("/buyTicket", json=PEDIDO)
+    assert r.status_code == 201
+    assert "bonus-pending" in r.get_json()["degradations"]
+    assert client.get("/status").get_json()["status"] == "degraded"
+
+    worker = BonusOutboxWorker(
+        app.extensions["store"], app.extensions["deps"], app.config["IMD"],
+    )
+    worker.start()
+    try:
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            with sqlite3.connect(app.extensions["store"].path) as conn:
+                status = conn.execute(
+                    "SELECT status FROM bonus_outbox WHERE transaction_id = 'TX-1'"
+                ).fetchone()[0]
+            if status == "delivered":
+                break
+            time.sleep(0.05)
+    finally:
+        worker.stop()
+    assert status == "delivered"
+    assert sum(h.path == "/bonus" for h in deps_ok.request_history) == 1
 
 
 def test_nenhuma_retentativa(client, deps_ok):
     deps_ok.post(f"{FID}/bonus", status_code=500)
-    client.post("/buyTicket", json=PEDIDO)
+    assert client.post("/buyTicket", json=PEDIDO).status_code == 201
     assert sum(1 for h in deps_ok.request_history if h.path == "/bonus") == 1
