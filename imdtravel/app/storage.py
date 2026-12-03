@@ -1,7 +1,10 @@
 """Registro local das vendas concluídas (SQLite em um volume nomeado)."""
 import os
 import sqlite3
+import time
 from contextlib import closing
+
+import simplejson
 
 
 class SalesStore:
@@ -10,7 +13,7 @@ class SalesStore:
         self.path = os.path.join(directory, "sales.db")
 
     def _conn(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.path, timeout=10)
+        conn = sqlite3.connect(self.path, timeout=0.2)
         conn.row_factory = sqlite3.Row
         return conn
 
@@ -31,6 +34,25 @@ class SalesStore:
                        ts             TEXT NOT NULL
                    )"""
             )
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS dependency_cache (
+                       cache_key  TEXT PRIMARY KEY,
+                       payload    TEXT NOT NULL,
+                       updated_at REAL NOT NULL
+                   )"""
+            )
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS bonus_outbox (
+                       transaction_id TEXT PRIMARY KEY,
+                       correlation_id TEXT NOT NULL,
+                       user           TEXT NOT NULL,
+                       bonus          INTEGER NOT NULL,
+                       status         TEXT NOT NULL DEFAULT 'pending',
+                       attempts       INTEGER NOT NULL DEFAULT 0,
+                       next_attempt_at REAL NOT NULL,
+                       last_error     TEXT
+                   )"""
+            )
 
     def insert_sale(self, correlation_id, transaction_id, flight, day, user,
                     value_usd, value_brl, ts) -> None:
@@ -41,6 +63,88 @@ class SalesStore:
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (correlation_id, transaction_id, flight, day, user, value_usd, value_brl, ts),
             )
+
+    def record_sale_with_bonus(self, correlation_id, transaction_id, flight, day, user,
+                               value_usd, value_brl, ts, bonus, retry_at) -> None:
+        """Registra a venda e o bônus pendente atomicamente antes do POST ao Fidelity."""
+        with closing(self._conn()) as conn, conn:
+            conn.execute(
+                """INSERT INTO sales (correlation_id, transaction_id, flight, day, user,
+                                      value_usd, value_brl, ts)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (correlation_id, transaction_id, flight, day, user, value_usd, value_brl, ts),
+            )
+            conn.execute(
+                """INSERT INTO bonus_outbox
+                   (transaction_id, correlation_id, user, bonus, next_attempt_at)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (transaction_id, correlation_id, user, bonus, retry_at),
+            )
+
+    def mark_bonus_delivered(self, transaction_id: str) -> None:
+        with closing(self._conn()) as conn, conn:
+            conn.execute(
+                "UPDATE bonus_outbox SET status = 'delivered', last_error = NULL "
+                "WHERE transaction_id = ?",
+                (transaction_id,),
+            )
+
+    def mark_bonus_uncertain(self, transaction_id: str, detail: str) -> None:
+        with closing(self._conn()) as conn, conn:
+            conn.execute(
+                "UPDATE bonus_outbox SET status = 'uncertain', last_error = ? "
+                "WHERE transaction_id = ?",
+                (detail, transaction_id),
+            )
+
+    def defer_bonus(self, transaction_id: str, next_attempt_at: float, detail: str) -> None:
+        with closing(self._conn()) as conn, conn:
+            conn.execute(
+                """UPDATE bonus_outbox
+                   SET attempts = attempts + 1, next_attempt_at = ?, last_error = ?
+                   WHERE transaction_id = ? AND status = 'pending'""",
+                (next_attempt_at, detail, transaction_id),
+            )
+
+    def due_bonuses(self, now: float) -> list[dict]:
+        with closing(self._conn()) as conn:
+            rows = conn.execute(
+                """SELECT transaction_id, correlation_id, user, bonus, attempts
+                   FROM bonus_outbox
+                   WHERE status = 'pending' AND next_attempt_at <= ?
+                   ORDER BY next_attempt_at, transaction_id""",
+                (now,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def bonus_counts(self) -> dict[str, int]:
+        with closing(self._conn()) as conn:
+            rows = conn.execute(
+                "SELECT status, COUNT(*) AS count FROM bonus_outbox GROUP BY status"
+            ).fetchall()
+        return {row["status"]: row["count"] for row in rows}
+
+    def cache_put(self, key: str, value: dict) -> None:
+        payload = simplejson.dumps(value, use_decimal=True)
+        with closing(self._conn()) as conn, conn:
+            conn.execute(
+                """INSERT INTO dependency_cache (cache_key, payload, updated_at)
+                   VALUES (?, ?, ?)
+                   ON CONFLICT(cache_key) DO UPDATE SET
+                       payload = excluded.payload, updated_at = excluded.updated_at""",
+                (key, payload, time.time()),
+            )
+
+    def cache_get(self, key: str, max_age_sec: int) -> dict | None:
+        with closing(self._conn()) as conn:
+            row = conn.execute(
+                "SELECT payload, updated_at FROM dependency_cache WHERE cache_key = ?",
+                (key,),
+            ).fetchone()
+        if row is None or time.time() - row["updated_at"] > max_age_sec:
+            return None
+        value = simplejson.loads(row["payload"], use_decimal=True)
+        return value if isinstance(value, dict) else None
 
     def list_sales(self) -> list[dict]:
         with closing(self._conn()) as conn:

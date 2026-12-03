@@ -16,7 +16,7 @@ PEDIDO = {"flight": "IMD100", "day": "2026-12-01", "user": "ana"}
 @pytest.fixture
 def app(tmp_path):
     cfg = Config(port=8080, sales_dir=str(tmp_path), airlineshub_url=HUB,
-                 exchange_url=EXC, fidelity_url=FID)
+                 exchange_url=EXC, fidelity_url=FID, bonus_worker_enabled=False)
     return create_app(cfg)
 
 

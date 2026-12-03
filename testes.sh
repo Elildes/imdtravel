@@ -213,8 +213,9 @@ B="$(corpo "$VOO" "$DIA" "$USUARIO")"
 STATUS="$(compra c1 "$B" "$CID")"
 
 confere "status 201" "$STATUS" "201"
-confere_jq "resposta tem os 9 campos, nenhum nulo" \
-    '[.transactionId,.flight,.day,.user,.valueUSD,.valueBRL,.rate,.rateAsOf,.bonus] | all(. != null)' "$TMP/c1.json"
+confere_jq "resposta tem os 11 campos e indica compra normal" \
+    '[.transactionId,.flight,.day,.user,.valueUSD,.valueBRL,.rate,.rateAsOf,.bonus] | all(. != null)
+     and .degraded==false and .degradations==[]' "$TMP/c1.json"
 confere_jq "flight, day e user ecoam o pedido" \
     ".flight==\"$VOO\" and .day==\"$DIA\" and .user==\"$USUARIO\"" "$TMP/c1.json"
 confere_jq "valueBRL = valueUSD × rate (2 casas)" \
@@ -314,21 +315,32 @@ fi
 # ------------------------------------------------------------------ 7. falha (opcional)
 
 if [ "$COM_FALHAS" = 1 ]; then
-    secao "7. Fidelity parado: falha depois do passo irreversível"
+    secao "7. Fidelity parado: compra concluída e bônus entregue após recuperação"
     read -r VOO4 DIA4 <<< "$(par_com_assentos 1 "$VOO3 $DIA3")"
     ANTES_ASSENTOS="$(assentos "$VOO4" "$DIA4")"
     ANTES_VENDAS="$(total_vendas)"
+    USUARIO_FALHA="$EXEC-o4"
     docker compose stop fidelity >/dev/null 2>&1
     INICIO="$(date +%s)"
-    B="$(corpo "$VOO4" "$DIA4" "$EXEC-o4")"
-    STATUS="$(MAX_TIME=600 compra f1 "$B")"
+    B="$(corpo "$VOO4" "$DIA4" "$USUARIO_FALHA")"
+    STATUS="$(MAX_TIME=10 compra f1 "$B")"
     DURACAO=$(( $(date +%s) - INICIO ))
-    docker compose start fidelity >/dev/null 2>&1
     echo "  a compra levou ${DURACAO}s para responder"
-    confere "a compra devolveu 500" "$STATUS" "500"
+    confere "a compra continua concluída" "$STATUS" "201"
+    confere_jq "a resposta declara bônus pendente" \
+        '.degraded==true and (.degradations | index("bonus-pending")!=null)' "$TMP/f1.json"
     confere "o assento foi consumido mesmo assim" "$(assentos "$VOO4" "$DIA4")" "$((ANTES_ASSENTOS - 1))"
-    confere "nenhuma linha nova em GET /sales" "$(total_vendas)" "$ANTES_VENDAS"
+    confere "a venda foi registrada" "$(total_vendas)" "$((ANTES_VENDAS + 1))"
+    docker compose start fidelity >/dev/null 2>&1
     esperar_saudavel fidelity || echo "  aviso: o Fidelity não voltou a ficar saudável"
+    BONUS="$(jq -r .bonus "$TMP/f1.json")"
+    PONTOS=0
+    for _ in $(seq 1 80); do
+        PONTOS="$(pontos "$USUARIO_FALHA" | jq -r .totalPoints 2>/dev/null || echo 0)"
+        [ "$PONTOS" -ge "$BONUS" ] && break
+        sleep 0.25
+    done
+    confere "o bônus pendente foi creditado após a recuperação" "$PONTOS" "$BONUS"
 fi
 
 # ------------------------------------------------------------------ resumo
