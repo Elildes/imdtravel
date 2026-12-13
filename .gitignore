@@ -32,3 +32,6 @@ out/
 
 # GitHub
 .github/*
+
+# worktrees temporários que o executar-versao.sh cria para cada tag
+.worktrees/
