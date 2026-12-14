@@ -4,7 +4,7 @@
 # para cada compra, o código HTTP, o tempo total e um detalhe (erro ou degradação).
 #
 # Uso:   carga.sh <url-do-imdtravel> <diretorio-de-saida> <prefixo-do-cid> <usuario>
-# Lê do ambiente: COMPRAS CONCORRENCIA VOO DIA MAX_TIME_COMPRA   (veja parametros.env)
+# Lê do ambiente: COMPRAS CONCORRENCIA INTERVALO_S VOO DIA MAX_TIME_COMPRA   (veja parametros.env)
 # Gera:  <saida>/compras.tsv   n  cid  epoch-inicio  http  tempo_s  detalhe
 #        <saida>/compras/<n>.json   corpo bruto de cada resposta
 #
@@ -23,6 +23,7 @@ PREFIXO="${3:?}"
 USUARIO="${4:?}"
 COMPRAS="${COMPRAS:-100}"
 CONCORRENCIA="${CONCORRENCIA:-10}"
+INTERVALO_S="${INTERVALO_S:-0.5}"
 VOO="${VOO:-IMD200}"
 DIA="${DIA:-2026-12-05}"
 MAX_TIME_COMPRA="${MAX_TIME_COMPRA:-120}"
@@ -42,13 +43,14 @@ disparar() {
     echo "$n $cid $inicio $r" > "$DIR/compras/$n.res"
 }
 
-# Cada compra é disparada assim que há vaga entre as CONCORRENCIA em andamento.
+# Uma compra começa a cada INTERVALO_S, desde que haja vaga entre as CONCORRENCIA em andamento.
 # O subshell isola o `wait`: espera só as compras, não outros processos do chamador.
 (
     i=1
     while [ "$i" -le "$COMPRAS" ]; do
         while [ "$(jobs -rp | wc -l | tr -d ' ')" -ge "$CONCORRENCIA" ]; do sleep 0.1; done
         disparar "$i" &
+        sleep "$INTERVALO_S"
         i=$(( i + 1 ))
     done
     wait

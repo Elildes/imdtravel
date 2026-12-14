@@ -130,10 +130,10 @@ YML
     echo "COMMIT=$COMMIT"
     echo "RODADA=$RODADA"
     echo "USUARIO=$USUARIO"
-    for v in COMPRAS CONCORRENCIA VOO DIA CATALOG_SEATS \
+    for v in COMPRAS CONCORRENCIA INTERVALO_S VOO DIA CATALOG_SEATS \
              FAULT_FLIGHT_P FAULT_FLIGHT_TTL_SEC FAULT_SELL_P FAULT_SELL_TTL_SEC \
              FAULT_CONVERT_P FAULT_CONVERT_TTL_SEC FAULT_BONUS_P FAULT_BONUS_TTL_SEC \
-             PRAZO_MS MAX_TIME_COMPRA ESTABILIZACAO_S STATUS_INTERVALO_S \
+             PRAZO_MS MAX_TIME_COMPRA ESTABILIZACAO_S ESTABILIZACAO_MAX_S STATUS_INTERVALO_S \
              TAG_DEPENDENCIAS IMDTRAVEL_HOST_PORT; do
         eval "echo \"$v=\${$v}\""
     done
@@ -234,6 +234,15 @@ aguardar_fidelity
 tirar_balanco imediato
 titulo "Estabilização: ${ESTABILIZACAO_S}s (o reenvio de bônus, se houver, acontece aqui)"
 sleep "$ESTABILIZACAO_S"
+# Bônus ainda pendente na outbox (só existe na versão com GET /status): espera até ESTABILIZACAO_MAX_S.
+espera="$ESTABILIZACAO_S"
+while [ "$espera" -lt "$ESTABILIZACAO_MAX_S" ]; do
+    pendentes="$(curl -s --max-time 5 "$IMD/status" 2>/dev/null | jq -r '.bonusOutbox.pending // 0' 2>/dev/null)"
+    [ "${pendentes:-0}" -gt 0 ] 2>/dev/null || break
+    sleep 5; espera=$(( espera + 5 ))
+done
+linha "balanço final após ${espera}s"
+echo "$espera" > "$SAIDA/brutos/estabilizacao-s.txt"
 aguardar_fidelity
 tirar_balanco final
 
