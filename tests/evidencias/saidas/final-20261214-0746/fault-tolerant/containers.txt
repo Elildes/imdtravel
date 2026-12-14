@@ -1,0 +1,5 @@
+NAME                                        IMAGE                                     COMMAND                  SERVICE       CREATED         STATUS                   PORTS
+imdtravel-p3-fault-tolerant-airlineshub-1   gibeonufrn/imdtravel-airlineshub:parte2   "java -jar /app/app.…"   airlineshub   3 minutes ago   Up 3 minutes (healthy)   
+imdtravel-p3-fault-tolerant-exchange-1      gibeonufrn/imdtravel-exchange:parte2      "java -jar /app/app.…"   exchange      3 minutes ago   Up 3 minutes (healthy)   
+imdtravel-p3-fault-tolerant-fidelity-1      gibeonufrn/imdtravel-fidelity:parte2      "java -jar /app/app.…"   fidelity      3 minutes ago   Up 3 minutes (healthy)   
+imdtravel-p3-fault-tolerant-imdtravel-1     imdtravel-local:p3-fault-tolerant         "sh -c 'exec gunicor…"   imdtravel     3 minutes ago   Up 3 minutes (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp

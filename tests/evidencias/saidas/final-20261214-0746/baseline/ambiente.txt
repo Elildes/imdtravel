@@ -1,0 +1,6 @@
+versao=BASELINE commit=1dc3fb8051d64bcfe6d571f2f786d5e4e4bc18e4 data=2026-12-14T10:48:47Z
+scripts_branch=release/3.0.0 scripts_commit=06bba7d
+scripts_arvore_suja=6 (0 = scripts exatamente como no commit)
+docker=29.4.0
+Docker Compose version v5.1.1
+Darwin MacBook-Pro-de-Marcos.local 27.2.0 Darwin Kernel Version 27.2.0: Thu Oct 15 00:00:57 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6020 arm64

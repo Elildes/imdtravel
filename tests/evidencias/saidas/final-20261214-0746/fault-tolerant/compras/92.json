@@ -1,0 +1,1 @@
+{"transactionId":"a1b435c5-a401-47fb-9045-960a1d0441fc","flight":"IMD200","day":"2026-12-05","user":"p3-fault-tolerant-1797245328","valueUSD":469.50,"valueBRL":2579.76,"rate":5.4947,"rateAsOf":"2026-12-14T10:49:42.337952803Z","bonus":469,"degraded":true,"degradations":["flight-cache","exchange-cache","bonus-pending"]}

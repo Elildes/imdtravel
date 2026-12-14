@@ -1,0 +1,1 @@
+{"outcome":"unknown","transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"p3-fault-tolerant-1797245328","valueUSD":469.50,"valueBRL":2578.21,"rate":5.4914,"rateAsOf":"2026-12-14T10:49:32.332906590Z","bonus":0,"degraded":true,"degradations":["flight-cache","sale-outcome-unknown"]}

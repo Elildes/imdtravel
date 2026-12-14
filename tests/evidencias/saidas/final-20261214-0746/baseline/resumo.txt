@@ -1,0 +1,28 @@
+Versão: BASELINE (commit 1dc3fb8051d64bcfe6d571f2f786d5e4e4bc18e4)   rodada: final-20261214-0746
+
+Compras tentadas                                     100
+Compras concluídas (201)                            6
+Compras incertas (200, outcome unknown)              0
+Respostas por código                                201=6  500=94
+Tempo de resposta (s): médio / p95 / máximo        2.067 / 5.022115 / 7.511909  (só as 100 com resposta)
+Compras que passaram do prazo total (5000 ms)        7  (inclui 0 sem resposta)
+
+Balanço logo depois da carga (Fidelity de volta, sem espera):
+  Assentos consumidos no AirlinesHub ........ 97
+  Linhas em /sales (do usuário da execução) . 6  (confirmadas 6, incertas 0)
+  Vendas com valor inválido em /sales ....... 1
+  Assentos consumidos sem linha em /sales ... 91
+  Assentos consumidos sem venda confirmada .. 91
+  Bônus devidos × creditados ................ 97 × 6  (diferença 91; devidos = assentos consumidos)
+  Bônus de vendas confirmadas ............... 6
+  Outbox de bônus (/status) ................. não existe nesta versão
+
+Balanço final (depois de 40s de estabilização):
+  Assentos consumidos no AirlinesHub ........ 97
+  Linhas em /sales (do usuário da execução) . 6  (confirmadas 6, incertas 0)
+  Vendas com valor inválido em /sales ....... 1
+  Assentos consumidos sem linha em /sales ... 91
+  Assentos consumidos sem venda confirmada .. 91
+  Bônus devidos × creditados ................ 97 × 6  (diferença 91; devidos = assentos consumidos)
+  Bônus de vendas confirmadas ............... 6
+  Outbox de bônus (/status) ................. não existe nesta versão

@@ -1,0 +1,52 @@
+Para cada tipo de resultado, o caminho da primeira compra pelos logs (X-Correlation-Id).
+Linhas: hora  serviço  evento  detalhes
+
+== 500 dependency-failure   (cid p3-baseline-final-20261214-0746-001)
+   10:47:11.389  imdtravel  requisicao.recebida  /buyTicket
+   10:47:11.393  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   10:47:11.407  imdtravel  chamada.saida  dep=airlineshub  status=200  ms=18.0
+   10:47:11.407  airlineshub  resposta.enviada  /flight?flight=IMD200&day=2026-12-05  status=200  ms=13
+   10:47:11.410  exchange  requisicao.recebida  /convert
+   10:47:11.420  imdtravel  chamada.saida  dep=exchange  status=200  ms=12.5
+   10:47:11.420  exchange  resposta.enviada  /convert  status=200  ms=10
+   10:47:11.421  airlineshub  requisicao.recebida  /sell
+   10:47:12.343  airlineshub  resposta.enviada  /sell  status=201  ms=921
+   10:47:12.345  imdtravel  chamada.saida  dep=airlineshub  status=201  ms=924.9
+   10:47:12.351  fidelity  requisicao.recebida  /bonus
+   10:47:12.351  fidelity  falha.disparada
+   10:47:12.352  fidelity  falha.aplicada
+   10:47:12.354  fidelity  resposta.omitida  /bonus  statusOmitido=200  ms=3
+   10:47:12.356  imdtravel  chamada.falhou  dep=fidelity  error=ConnectionError  ms=10.0
+   10:47:12.356  imdtravel  resposta.enviada  /buyTicket  status=500  ms=966.9
+
+== 500 internal-error   (cid p3-baseline-final-20261214-0746-009)
+   10:47:15.531  imdtravel  requisicao.recebida  /buyTicket
+   10:47:15.533  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   10:47:15.536  imdtravel  chamada.saida  dep=airlineshub  status=200  ms=5.2
+   10:47:15.536  airlineshub  resposta.enviada  /flight?flight=IMD200&day=2026-12-05  status=200  ms=2
+   10:47:15.538  exchange  requisicao.recebida  /convert
+   10:47:15.538  exchange  falha.disparada
+   10:47:15.539  exchange  falha.corrupcao  variante=nao_numerico rateEnviado="abc"
+   10:47:15.540  imdtravel  chamada.saida  dep=exchange  status=200  ms=3.9
+   10:47:15.540  imdtravel  erro.inesperado  error=InvalidOperation
+   10:47:15.540  exchange  falha.aplicada
+   10:47:15.540  exchange  resposta.enviada  /convert  status=200  ms=1
+   10:47:15.541  imdtravel  resposta.enviada  /buyTicket  status=500  ms=10.0
+
+== 201 ok   (cid p3-baseline-final-20261214-0746-028)
+   10:47:25.417  imdtravel  requisicao.recebida  /buyTicket
+   10:47:25.424  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   10:47:25.426  airlineshub  resposta.enviada  /flight?flight=IMD200&day=2026-12-05  status=200  ms=2
+   10:47:25.427  imdtravel  chamada.saida  dep=airlineshub  status=200  ms=9.3
+   10:47:25.430  exchange  requisicao.recebida  /convert
+   10:47:25.432  imdtravel  chamada.saida  dep=exchange  status=200  ms=5.1
+   10:47:25.432  exchange  resposta.enviada  /convert  status=200  ms=2
+   10:47:25.434  airlineshub  requisicao.recebida  /sell
+   10:47:25.434  airlineshub  falha.janela.fechada
+   10:47:26.283  airlineshub  resposta.enviada  /sell  status=201  ms=848
+   10:47:26.284  imdtravel  chamada.saida  dep=airlineshub  status=201  ms=851.6
+   10:47:26.289  fidelity  requisicao.recebida  /bonus
+   10:47:26.290  fidelity  falha.janela.fechada
+   10:47:26.337  imdtravel  chamada.saida  dep=fidelity  status=201  ms=52.2
+   10:47:26.337  fidelity  resposta.enviada  /bonus  status=201  ms=47
+   10:47:26.340  imdtravel  resposta.enviada  /buyTicket  status=201  ms=923.2

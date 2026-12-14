@@ -1,0 +1,7 @@
+Eventos do log do IMDTravel ligados a mecanismos de tolerância (contagem):
+     44  chamada.falhou airlineshub ConnectionError
+     47  chamada.falhou fidelity ConnectionError
+      3  erro.inesperado InvalidOperation
+
+Estado dos circuit breakers, amostrado em GET /status (só as mudanças):
+  GET /status não existe nesta versão (nenhuma resposta 200 durante a carga).

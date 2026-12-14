@@ -1,0 +1,106 @@
+{
+  "momento": "imediato",
+  "assentosAntes": 500,
+  "assentosDepois": 403,
+  "sales": [
+    {
+      "correlationId": "p3-baseline-final-20261214-0746-028",
+      "transactionId": "e9229a5d-5bcd-4954-a3ee-527812f03869",
+      "flight": "IMD200",
+      "day": "2026-12-05",
+      "user": "p3-baseline-1797245218",
+      "valueUSD": 469.5,
+      "valueBRL": 2587.56,
+      "ts": "2026-12-14T10:47:26.337+00:00"
+    },
+    {
+      "correlationId": "p3-baseline-final-20261214-0746-029",
+      "transactionId": "8383bb4d-9419-43a3-b3b6-0d109ba04c3d",
+      "flight": "IMD200",
+      "day": "2026-12-05",
+      "user": "p3-baseline-1797245218",
+      "valueUSD": 469.5,
+      "valueBRL": 2587.56,
+      "ts": "2026-12-14T10:47:26.752+00:00"
+    },
+    {
+      "correlationId": "p3-baseline-final-20261214-0746-046",
+      "transactionId": "9abda7ff-8707-4d28-88fb-c0d5b05d6f41",
+      "flight": "IMD200",
+      "day": "2026-12-05",
+      "user": "p3-baseline-1797245218",
+      "valueUSD": 469.5,
+      "valueBRL": 2588.96,
+      "ts": "2026-12-14T10:47:35.607+00:00"
+    },
+    {
+      "correlationId": "p3-baseline-final-20261214-0746-063",
+      "transactionId": "dbf6d6ed-6e19-4774-9b88-821bf5321fb4",
+      "flight": "IMD200",
+      "day": "2026-12-05",
+      "user": "p3-baseline-1797245218",
+      "valueUSD": 469.5,
+      "valueBRL": 25813579.5,
+      "ts": "2026-12-14T10:47:44.033+00:00"
+    },
+    {
+      "correlationId": "p3-baseline-final-20261214-0746-084",
+      "transactionId": "e6406270-08c9-4bb2-bc75-42e0bb5b1abf",
+      "flight": "IMD200",
+      "day": "2026-12-05",
+      "user": "p3-baseline-1797245218",
+      "valueUSD": 469.5,
+      "valueBRL": 2579.95,
+      "ts": "2026-12-14T10:47:56.755+00:00"
+    },
+    {
+      "correlationId": "p3-baseline-final-20261214-0746-085",
+      "transactionId": "999f9f7c-b342-47d7-99c5-38835f32fdff",
+      "flight": "IMD200",
+      "day": "2026-12-05",
+      "user": "p3-baseline-1797245218",
+      "valueUSD": 469.5,
+      "valueBRL": 2579.95,
+      "ts": "2026-12-14T10:47:57.329+00:00"
+    }
+  ],
+  "points": {
+    "user": "p3-baseline-1797245218",
+    "totalPoints": 2814,
+    "entries": [
+      {
+        "bonus": 469,
+        "cid": "p3-baseline-final-20261214-0746-028",
+        "ts": "2026-12-14T10:47:26.332256962Z"
+      },
+      {
+        "bonus": 469,
+        "cid": "p3-baseline-final-20261214-0746-029",
+        "ts": "2026-12-14T10:47:26.749691004Z"
+      },
+      {
+        "bonus": 469,
+        "cid": "p3-baseline-final-20261214-0746-046",
+        "ts": "2026-12-14T10:47:35.606326716Z"
+      },
+      {
+        "bonus": 469,
+        "cid": "p3-baseline-final-20261214-0746-063",
+        "ts": "2026-12-14T10:47:44.030875803Z"
+      },
+      {
+        "bonus": 469,
+        "cid": "p3-baseline-final-20261214-0746-084",
+        "ts": "2026-12-14T10:47:56.753244920Z"
+      },
+      {
+        "bonus": 469,
+        "cid": "p3-baseline-final-20261214-0746-085",
+        "ts": "2026-12-14T10:47:57.327270837Z"
+      }
+    ]
+  },
+  "status": null,
+  "exchangeMin": 5.00,
+  "exchangeMax": 6.00
+}
