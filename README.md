@@ -4,6 +4,104 @@ Implementação da Parte 2 da especificação: só o IMDTravel muda; AirlinesHub
 Fidelity continuam como caixas-pretas, com injeção de falhas nas imagens `parte2`. A tag
 `BASELINE` da Parte 1 deve permanecer imutável para comparação.
 
+## Parte 3 — executar e comparar as duas versões
+
+- **Relatório:** (a publicar, PDF)
+- **Vídeo:** (a publicar)
+- **Rodada final:** [`tests/evidencias/saidas/final-20261214-0746/`](tests/evidencias/saidas/final-20261214-0746/), com a
+  [tabela de comparação](tests/evidencias/saidas/final-20261214-0746/comparacao.md) e os
+  [mecanismos em ação](tests/evidencias/saidas/final-20261214-0746/mecanismos-em-acao.md)
+
+O mesmo procedimento roda contra o IMDTravel da tag `BASELINE` e contra o da tag
+`FAULT-TOLERANT`, com as quatro falhas ligadas ao mesmo tempo e os mesmos parâmetros. Trocar de
+versão não edita código: o script cria um `git worktree` de cada tag e sobe o
+`docker-compose.yml` dela com uma sobreposição que fixa, iguais nas duas, as imagens `parte2` das
+dependências, o estoque e as oito variáveis `FAULT_*`. Antes de cada versão, containers e volume
+são recriados (`down -v`), então o registro de vendas começa vazio.
+
+### Pré-requisitos
+
+| Ferramenta | Conferir |
+|---|---|
+| Docker com Compose v2 (≥ 4 GB de memória para o Docker) | `docker compose version` |
+| git, curl, jq, awk | `git --version`, `jq --version` |
+| As duas tags no clone | `git fetch --tags` |
+| Porta 8080 livre | `docker compose down` no outro sistema, ou `IMDTRAVEL_HOST_PORT=9090` |
+| Windows | terminal do WSL 2, com o clone dentro do WSL |
+
+### Rodar
+
+```bash
+# as duas versões, uma depois da outra, na mesma rodada (BASELINE e depois FAULT-TOLERANT)
+tests/evidencias/executar-p3.sh
+
+# a tabela lado a lado e a evidência de cada mecanismo, da rodada
+tests/evidencias/comparar.sh tests/evidencias/saidas/(rodada)
+tests/evidencias/mecanismos.sh tests/evidencias/saidas/(rodada)
+
+# só uma versão
+tests/evidencias/executar-versao.sh BASELINE
+tests/evidencias/executar-versao.sh FAULT-TOLERANT
+
+# ensaio rápido (qualquer parâmetro de parametros.env pode ser sobrescrito assim)
+COMPRAS=20 ESTABILIZACAO_S=10 tests/evidencias/executar-p3.sh
+```
+
+Cada versão leva alguns minutos: build do IMDTravel, a carga e 40 s de estabilização antes do
+balanço final.
+
+| Script | O que faz |
+|---|---|
+| `tests/evidencias/parametros.env` | Os parâmetros, únicos para as duas versões |
+| `tests/evidencias/executar-p3.sh` | Roda as duas versões na mesma rodada |
+| `tests/evidencias/executar-versao.sh` | Sobe uma versão do zero, confere que as 4 falhas estão ligadas (eventos `falha.configurada`), dispara a carga, amostra `GET /status` a cada segundo, tira os balanços e guarda os logs |
+| `tests/evidencias/carga.sh` | As compras, com `curl`: `COMPRAS` no total, uma a cada `INTERVALO_S`, no máximo `CONCORRENCIA` ao mesmo tempo; grava código, tempo e corpo de cada uma |
+| `tests/evidencias/mecanismos.sh` | Para cada mecanismo, uma compra da FAULT-TOLERANT em que ele agiu e uma da BASELINE com a mesma falha, pelos logs (`mecanismos-em-acao.md`) |
+| `tests/evidencias/analisar.sh` | Transforma as saídas de uma versão nas medidas da spec |
+| `tests/evidencias/comparar.sh` | Junta as medidas das duas versões numa tabela (`comparacao.md`) |
+
+### Parâmetros
+
+Os valores ficam em `tests/evidencias/parametros.env` e cada execução grava os que usou em
+`parametros-usados.env`.
+
+| Parâmetro | Valor | Por quê |
+|---|---|---|
+| `COMPRAS` / `CONCORRENCIA` | 100 / 10 | Mínimo da spec (≥ 100 compras, mais de uma simultânea) |
+| `INTERVALO_S` | 0,5 s | Uma compra começa a cada meio segundo (sem passar de `CONCORRENCIA`): a carga dura ~50 s, e as janelas de falha (3 a 8 s) abrem e fecham várias vezes. Disparadas todas de uma vez, as 100 compras cabiam numa janela só |
+| `CATALOG_SEATS` | 500 | Maior que `COMPRAS`: o 409 de esgotado não contamina a medida |
+| `VOO` / `DIA` | `IMD200` / `2026-12-05` | Todas as compras no mesmo par, para o estoque contar assentos consumidos |
+| Tempo (`FAULT_FLIGHT_P` / `_TTL_SEC`) | 0,10 / 3 s | Cada compra consulta o voo uma vez: em ~50 s de carga, a janela abre de 6 a 8 vezes. 3 s passa do tempo limite da chamada (1200 ms) e, somado às outras chamadas, pode estourar o prazo de 5 s na BASELINE |
+| Omissão (`FAULT_SELL_P` / `_TTL_SEC`) | 0,10 / 5 s | Abre 4 ou 5 janelas na carga. 5 s é o prazo total inteiro: na BASELINE, cada venda nessa janela consome o assento e volta como erro |
+| Resposta (`FAULT_CONVERT_P` / `_TTL_SEC`) | 0,20 / 0 | Cerca de 1 em cada 5 taxas vem corrompida (17 a 26 vezes por execução). `ttl 0`: só a requisição sorteada é corrompida |
+| Crash (`FAULT_BONUS_P` / `_TTL_SEC`) | 0,25 / 8 s | Com 0,10, o Crash disparou só 1 ou 2 vezes, porque o `/bonus` só é chamado depois de uma venda. 0,25 faz o Fidelity cair várias vezes. 8 s é mais que o primeiro intervalo de reenvio do bônus, então o reenvio também é exercitado |
+| `PRAZO_MS` | 5000 | Prazo total da compra (P1) |
+| `MAX_TIME_COMPRA` | 120 s | Só para o `curl` não ficar preso; resposta que não chega conta como "sem resposta" |
+| `ESTABILIZACAO_S` / `ESTABILIZACAO_MAX_S` | 40 s / 120 s | 40 s é maior que `BONUS_RETRY_MAX_MS` (30 s) e dá tempo ao reenvio do bônus. Se o `GET /status` ainda mostrar bônus pendente, o script espera mais, até 120 s. A BASELINE não tem `/status`, então não espera |
+| `TAG_DEPENDENCIAS` | `parte2` | Mesmas imagens de dependência nas duas versões |
+
+### Saídas
+
+`tests/evidencias/saidas/(rodada)/{baseline,fault-tolerant}/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `resumo.txt`, `medidas.json` | As medidas da seção 3.3 da spec |
+| `compras.tsv`, `compras/` | Cada compra: `X-Correlation-Id`, código HTTP, tempo, detalhe e corpo |
+| `falhas-injetadas.txt` | Quantas vezes cada falha disparou, pelos logs das dependências |
+| `mecanismos.txt` | Eventos de tolerância no log do IMDTravel e as mudanças dos circuit breakers em `GET /status` |
+| `exemplos-cid.txt` | O caminho, pelos logs dos quatro serviços, de uma compra de cada tipo de resultado |
+| `logs/` | Logs completos dos quatro serviços |
+| `parametros-usados.env`, `ambiente.txt`, `docker-compose.p3.yml` | O que foi usado e onde rodou |
+
+Como ler as medidas:
+
+- Na FAULT-TOLERANT, **200** é compra incerta (`outcome: unknown`: a venda pode ter acontecido e
+  ficou registrada em `/sales` como incerta); **201** é compra concluída.
+- **Bônus devidos** = assentos consumidos no AirlinesHub (o cliente comprou). Ao lado vai a
+  contagem por venda confirmada, porque a FAULT-TOLERANT não credita bônus de venda incerta.
+- **Acima do prazo** conta também as compras sem resposta.
+
 ## Subir e testar
 
 Com Docker Compose v2:
@@ -205,5 +303,5 @@ imdtravel/unit/                # testes unitários
 testes.sh                      # testes funcionais de sistema
 cenario.sh                     # do professor: liga uma falha e mede o estrago
 tests/p1_pausa.sh              # P1 com dependência pausada
-tests/evidencias/              # evidências da Parte 1 e da Parte 2 (BASELINE e FAULT-TOLERANT)
+tests/evidencias/              # evidências das Partes 1 e 2 e scripts da Parte 3 (executar-p3.sh, comparar.sh...)
 ```
