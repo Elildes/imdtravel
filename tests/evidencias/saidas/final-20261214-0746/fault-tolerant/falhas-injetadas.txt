@@ -1,0 +1,55 @@
+Eventos de injeção nos logs das dependências (prova de que cada falha aconteceu).
+Contagem por serviço e evento:
+     49  airlineshub  falha.aplicada
+      2  airlineshub  falha.configurada
+     11  airlineshub  falha.disparada
+     10  airlineshub  falha.janela.fechada
+     29  airlineshub  resposta.omitida
+     14  exchange     falha.aplicada
+      1  exchange     falha.configurada
+     14  exchange     falha.corrupcao
+     14  exchange     falha.disparada
+     10  fidelity     falha.aplicada
+      1  fidelity     falha.configurada
+     10  fidelity     falha.crash.fim
+     10  fidelity     falha.crash.inicio
+     10  fidelity     falha.disparada
+      9  fidelity     falha.janela.fechada
+     10  fidelity     resposta.omitida
+
+Janelas abertas (falha.disparada), com o instante e o fim previsto:
+  10:48:56.418  airlineshub  /sell  fimJanela=10:49:01.418
+  10:48:56.932  exchange  /convert  fimJanela=10:48:56.932
+  10:48:59.522  exchange  /convert  fimJanela=10:48:59.522
+  10:49:02.642  airlineshub  /sell  fimJanela=10:49:07.642
+  10:49:05.750  airlineshub  /flight  fimJanela=10:49:08.750
+  10:49:07.292  exchange  /convert  fimJanela=10:49:07.292
+  10:49:09.411  exchange  /convert  fimJanela=10:49:09.411
+  10:49:12.663  fidelity  /bonus  fimJanela=10:49:20.663
+  10:49:14.625  exchange  /convert  fimJanela=10:49:14.625
+  10:49:15.134  airlineshub  /sell  fimJanela=10:49:20.134
+  10:49:18.249  exchange  /convert  fimJanela=10:49:18.249
+  10:49:19.283  airlineshub  /flight  fimJanela=10:49:22.283
+  10:49:20.294  exchange  /convert  fimJanela=10:49:20.294
+  10:49:21.331  exchange  /convert  fimJanela=10:49:21.331
+  10:49:21.876  exchange  /convert  fimJanela=10:49:21.876
+  10:49:22.553  fidelity  /bonus  fimJanela=10:49:30.553
+  10:49:23.978  airlineshub  /sell  fimJanela=10:49:28.978
+  10:49:28.633  exchange  /convert  fimJanela=10:49:28.633
+  10:49:30.701  airlineshub  /flight  fimJanela=10:49:33.701
+  10:49:31.265  fidelity  /bonus  fimJanela=10:49:39.265
+  10:49:34.360  airlineshub  /sell  fimJanela=10:49:39.360
+  10:49:36.454  exchange  /convert  fimJanela=10:49:36.454
+  10:49:38.531  airlineshub  /flight  fimJanela=10:49:41.531
+  10:49:40.586  exchange  /convert  fimJanela=10:49:40.586
+  10:49:40.857  fidelity  /bonus  fimJanela=10:49:48.857
+  10:49:43.761  airlineshub  /flight  fimJanela=10:49:46.761
+  10:49:44.779  exchange  /convert  fimJanela=10:49:44.779
+  10:49:46.894  airlineshub  /sell  fimJanela=10:49:51.894
+  10:49:47.938  exchange  /convert  fimJanela=10:49:47.938
+  10:49:50.011  fidelity  /bonus  fimJanela=10:49:58.010
+  10:49:59.825  fidelity  /bonus  fimJanela=10:50:07.825
+  10:50:18.760  fidelity  /bonus  fimJanela=10:50:26.760
+  10:50:35.182  fidelity  /bonus  fimJanela=10:50:43.182
+  10:51:05.735  fidelity  /bonus  fimJanela=10:51:13.735
+  10:51:36.207  fidelity  /bonus  fimJanela=10:51:44.207

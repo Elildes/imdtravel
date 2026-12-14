@@ -1,0 +1,41 @@
+Eventos do log do IMDTravel ligados a mecanismos de tolerância (contagem):
+     23  bonus.entregue
+    174  bonus.retentativa.agendada
+      1  chamada.falhou airlineshub ConnectionError
+     48  chamada.falhou airlineshub ReadTimeout
+     42  chamada.falhou fidelity ConnectionError
+
+Estado dos circuit breakers, amostrado em GET /status (só as mudanças):
+  10:48:56  status=ok  {"flight":"closed","convert":"closed","sell":"closed","bonus":"closed"}  outbox={"pending":0,"uncertain":0,"delivered":0}
+  10:48:59  status=degraded  {"flight":"closed","convert":"closed","sell":"open","bonus":"closed"}  outbox={"pending":0,"uncertain":0,"delivered":0}
+  10:49:02  status=degraded  {"flight":"closed","convert":"closed","sell":"half-open","bonus":"closed"}  outbox={"pending":0,"uncertain":0,"delivered":0}
+  10:49:03  status=degraded  {"flight":"closed","convert":"closed","sell":"open","bonus":"closed"}  outbox={"pending":0,"uncertain":0,"delivered":0}
+  10:49:07  status=degraded  {"flight":"open","convert":"closed","sell":"open","bonus":"closed"}  outbox={"pending":0,"uncertain":0,"delivered":0}
+  10:49:09  status=degraded  {"flight":"open","convert":"closed","sell":"half-open","bonus":"closed"}  outbox={"pending":0,"uncertain":0,"delivered":0}
+  10:49:10  status=ok  {"flight":"closed","convert":"closed","sell":"closed","bonus":"closed"}  outbox={"pending":0,"uncertain":0,"delivered":1}
+  10:49:12  status=ok  {"flight":"closed","convert":"closed","sell":"closed","bonus":"closed"}  outbox={"pending":0,"uncertain":0,"delivered":2}
+  10:49:13  status=degraded  {"flight":"closed","convert":"closed","sell":"closed","bonus":"closed"}  outbox={"pending":1,"uncertain":0,"delivered":3}
+  10:49:14  status=degraded  {"flight":"closed","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":3,"uncertain":0,"delivered":3}
+  10:49:15  status=degraded  {"flight":"closed","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":5,"uncertain":0,"delivered":3}
+  10:49:16  status=degraded  {"flight":"closed","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":6,"uncertain":0,"delivered":3}
+  10:49:18  status=degraded  {"flight":"closed","convert":"closed","sell":"open","bonus":"open"}  outbox={"pending":6,"uncertain":0,"delivered":3}
+  10:49:21  status=degraded  {"flight":"open","convert":"closed","sell":"half-open","bonus":"open"}  outbox={"pending":6,"uncertain":0,"delivered":3}
+  10:49:22  status=degraded  {"flight":"open","convert":"closed","sell":"closed","bonus":"closed"}  outbox={"pending":5,"uncertain":0,"delivered":5}
+  10:49:23  status=degraded  {"flight":"open","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":6,"uncertain":0,"delivered":5}
+  10:49:24  status=degraded  {"flight":"closed","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":8,"uncertain":0,"delivered":5}
+  10:49:27  status=degraded  {"flight":"closed","convert":"closed","sell":"open","bonus":"open"}  outbox={"pending":8,"uncertain":0,"delivered":5}
+  10:49:31  status=degraded  {"flight":"closed","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":9,"uncertain":0,"delivered":5}
+  10:49:32  status=degraded  {"flight":"open","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":10,"uncertain":0,"delivered":5}
+  10:49:33  status=degraded  {"flight":"open","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":13,"uncertain":0,"delivered":5}
+  10:49:34  status=degraded  {"flight":"open","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":16,"uncertain":0,"delivered":5}
+  10:49:35  status=degraded  {"flight":"closed","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":16,"uncertain":0,"delivered":5}
+  10:49:37  status=degraded  {"flight":"closed","convert":"closed","sell":"open","bonus":"open"}  outbox={"pending":16,"uncertain":0,"delivered":5}
+  10:49:40  status=degraded  {"flight":"closed","convert":"closed","sell":"open","bonus":"closed"}  outbox={"pending":15,"uncertain":0,"delivered":6}
+  10:49:41  status=degraded  {"flight":"open","convert":"closed","sell":"open","bonus":"closed"}  outbox={"pending":14,"uncertain":0,"delivered":7}
+  10:49:42  status=degraded  {"flight":"open","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":16,"uncertain":0,"delivered":7}
+  10:49:43  status=degraded  {"flight":"half-open","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":18,"uncertain":0,"delivered":7}
+  10:49:44  status=degraded  {"flight":"closed","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":19,"uncertain":0,"delivered":7}
+  10:49:45  status=degraded  {"flight":"closed","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":20,"uncertain":0,"delivered":7}
+  10:49:46  status=degraded  {"flight":"open","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":23,"uncertain":0,"delivered":7}
+  10:49:47  status=degraded  {"flight":"open","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":25,"uncertain":0,"delivered":7}
+  10:49:48  status=degraded  {"flight":"half-open","convert":"closed","sell":"closed","bonus":"open"}  outbox={"pending":25,"uncertain":0,"delivered":7}

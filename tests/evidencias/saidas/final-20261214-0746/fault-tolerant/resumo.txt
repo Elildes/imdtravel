@@ -1,0 +1,28 @@
+Versão: FAULT-TOLERANT (commit d46dd11bb669491c2270baf50dd4ee339405f95c)   rodada: final-20261214-0746
+
+Compras tentadas                                     100
+Compras concluídas (201)                            32
+Compras incertas (200, outcome unknown)              29
+Respostas por código                                200=29  201=32  503=39
+Tempo de resposta (s): médio / p95 / máximo        0.871 / 1.645388 / 1.910711  (só as 100 com resposta)
+Compras que passaram do prazo total (5000 ms)        0  (inclui 0 sem resposta)
+
+Balanço logo depois da carga (Fidelity de volta, sem espera):
+  Assentos consumidos no AirlinesHub ........ 61
+  Linhas em /sales (do usuário da execução) . 61  (confirmadas 32, incertas 29)
+  Vendas com valor inválido em /sales ....... 0
+  Assentos consumidos sem linha em /sales ... 0
+  Assentos consumidos sem venda confirmada .. 29
+  Bônus devidos × creditados ................ 61 × 7  (diferença 54; devidos = assentos consumidos)
+  Bônus de vendas confirmadas ............... 32
+  Outbox de bônus (/status) ................. {"pending":25,"uncertain":0,"delivered":7}
+
+Balanço final (depois de 120s de estabilização):
+  Assentos consumidos no AirlinesHub ........ 61
+  Linhas em /sales (do usuário da execução) . 61  (confirmadas 32, incertas 29)
+  Vendas com valor inválido em /sales ....... 0
+  Assentos consumidos sem linha em /sales ... 0
+  Assentos consumidos sem venda confirmada .. 29
+  Bônus devidos × creditados ................ 61 × 27  (diferença 34; devidos = assentos consumidos)
+  Bônus de vendas confirmadas ............... 32
+  Outbox de bônus (/status) ................. {"pending":5,"uncertain":0,"delivered":27}

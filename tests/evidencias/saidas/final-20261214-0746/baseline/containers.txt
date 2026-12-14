@@ -1,0 +1,5 @@
+NAME                                  IMAGE                                     COMMAND                  SERVICE       CREATED              STATUS                        PORTS
+imdtravel-p3-baseline-airlineshub-1   gibeonufrn/imdtravel-airlineshub:parte2   "java -jar /app/app.…"   airlineshub   About a minute ago   Up About a minute (healthy)   
+imdtravel-p3-baseline-exchange-1      gibeonufrn/imdtravel-exchange:parte2      "java -jar /app/app.…"   exchange      About a minute ago   Up About a minute (healthy)   
+imdtravel-p3-baseline-fidelity-1      gibeonufrn/imdtravel-fidelity:parte2      "java -jar /app/app.…"   fidelity      About a minute ago   Up About a minute (healthy)   
+imdtravel-p3-baseline-imdtravel-1     imdtravel-local:p3-baseline               "sh -c 'exec gunicor…"   imdtravel     About a minute ago   Up About a minute (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
