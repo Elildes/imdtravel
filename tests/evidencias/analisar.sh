@@ -77,6 +77,7 @@ balanco() {   # $1 = arquivo brutos/balanco-<momento>.json
             assentosSemLinhaEmSales: (if $cons == null then null else ([$cons - $reg, 0] | max) end),
             assentosSemVendaConfirmada: (if $cons == null then null else ([$cons - $conf, 0] | max) end),
             bonusDevidos: $cons,
+            bonusDevidosPorVendaConfirmada: $conf,
             bonusCreditados: $cred,
             bonusDevidosMenosCreditados: (if $cons == null or $cred == null then null else $cons - $cred end),
             outbox: (($b.status // null) | if type == "object" then .bonusOutbox else null end)
@@ -92,16 +93,19 @@ jq -n \
     --argjson comResposta "$COM_RESPOSTA" --argjson medio "$MEDIO" --argjson p95 "$P95" \
     --argjson maximo "$MAXIMO" --argjson acima "$ACIMA" --argjson prazoMs "$PRAZO_MS" \
     --argjson imediato "$IMEDIATO" --argjson final "$FINAL" \
+    --argjson estab "$(cat "$D/brutos/estabilizacao-s.txt" 2>/dev/null || echo "$ESTABILIZACAO_S")" \
     --argjson params "$(jq -Rn '[inputs | select(test("^[A-Z_]+=")) | capture("^(?<k>[A-Z_]+)=(?<v>.*)$") | {(.k): .v}] | add' < "$D/parametros-usados.env")" '
     {
       versao: $versao, commit: $commit, rodada: $rodada,
       parametros: $params,
       comprasTentadas: $tentadas,
       comprasConcluidas201: $codigos["201"],
+      comprasIncertas200: $codigos["200"],
       respostasPorCodigo: $codigos,
       tempoRespostaS: { comResposta: $comResposta, medio: $medio, p95: $p95, maximo: $maximo },
       prazoTotalMs: $prazoMs,
       comprasAcimaDoPrazoTotal: $acima,
+      estabilizacaoS: $estab,
       balancoImediato: $imediato,
       balancoFinal: $final
     }' > "$D/medidas.json"
@@ -112,6 +116,7 @@ jq -n \
     echo
     printf '%-52s %s\n' "Compras tentadas" "$TENTADAS"
     printf '%-52s %s\n' "Compras concluídas (201)" "$(jq -r '.["201"]' <<<"$CODIGOS")"
+    printf '%-52s %s\n' "Compras incertas (200, outcome unknown)" "$(jq -r '.["200"]' <<<"$CODIGOS")"
     printf '%-52s %s\n' "Respostas por código" \
         "$(jq -r 'to_entries | map(select(.value > 0) | "\(if .key == "000" then "sem resposta" else .key end)=\(.value)") | join("  ")' <<<"$CODIGOS")"
     printf '%-52s %s\n' "Tempo de resposta (s): médio / p95 / máximo" \
@@ -123,7 +128,7 @@ jq -n \
         if [ "$momento" = imediato ]; then
             echo "Balanço logo depois da carga (Fidelity de volta, sem espera):"
         else
-            echo "Balanço final (depois de ${ESTABILIZACAO_S}s de estabilização):"
+            echo "Balanço final (depois de $(cat "$D/brutos/estabilizacao-s.txt" 2>/dev/null || echo "$ESTABILIZACAO_S")s de estabilização):"
         fi
         jq -r '
             "  Assentos consumidos no AirlinesHub ........ \(.assentosConsumidos)",
@@ -131,7 +136,8 @@ jq -n \
             "  Vendas com valor inválido em /sales ....... \(.vendasComValorInvalido)",
             "  Assentos consumidos sem linha em /sales ... \(.assentosSemLinhaEmSales)",
             "  Assentos consumidos sem venda confirmada .. \(.assentosSemVendaConfirmada)",
-            "  Bônus devidos × creditados ................ \(.bonusDevidos) × \(.bonusCreditados)  (diferença \(.bonusDevidosMenosCreditados))",
+            "  Bônus devidos × creditados ................ \(.bonusDevidos) × \(.bonusCreditados)  (diferença \(.bonusDevidosMenosCreditados); devidos = assentos consumidos)",
+            "  Bônus de vendas confirmadas ............... \(.bonusDevidosPorVendaConfirmada)",
             "  Outbox de bônus (/status) ................. \(.outbox // "não existe nesta versão")"' <<<"$b"
     done
 } > "$D/resumo.txt"
